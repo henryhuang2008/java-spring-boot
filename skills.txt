@@ -1,0 +1,54 @@
+
+1. Core Java & Build Tools
+
+• Modern Java (Java 17 & 21+). Object-Oriented Programming (OOP), Collections, Streams, Lambdas, Exception Handling, Generics, and Optional.
+• Concurrency & JVM. Multithreading, ExecutorService, Project Loom (Virtual Threads), Garbage Collection, and memory management.
+• Build & Dependency Management. Maven or Gradle (managing pom.xml or build.gradle, plugins, and multi-module builds).
+• Version Control & IDEs. Git workflows and proficiency in IntelliJ IDEA (or VS Code / Eclipse).
+
+2. Spring Core & Spring Boot Fundamentals
+
+• Inversion of Control (IoC) & Dependency Injection (DI). ApplicationContext, Bean lifecycle, Bean scopes, and constructor vs. field injection.
+• Spring Boot Internals. Auto-configuration, Starter dependencies, @SpringBootApplication, and embedded servers (Tomcat, Netty, Undertow).
+• Configuration Management. application.properties / application.yml, @ConfigurationProperties, @Value, and environment-specific Spring Profiles (dev, prod).
+• Aspect-Oriented Programming (AOP). Cross-cutting concerns like logging, auditing, and transaction management using @Aspect, @Before, and @Around.
+
+3. Web & API Development
+
+• Spring MVC & REST APIs. Controllers (@RestController), request mapping, HTTP methods/status codes, and Data Transfer Objects (DTOs) with MapStruct or ModelMapper.
+• Validation & Error Handling. Jakarta Bean Validation (@Valid, @NotNull) and global exception handling with @ControllerAdvice and ProblemDetail (RFC 7807).
+• HTTP Clients. Calling external APIs using RestClient (modern synchronous), WebClient (reactive), or @HttpExchange declarative interfaces.
+• API Documentation & Alternatives. OpenAPI / Swagger UI for documentation, plus GraphQL (Spring for GraphQL) or gRPC when REST isn't ideal.
+
+4. Data Persistence & Caching
+
+• SQL & Relational Databases. PostgreSQL, MySQL, Oracle, or SQL Server, including indexing, query optimization, and connection pooling (HikariCP).
+• Spring Data JPA & Hibernate. Entities, relationships (@OneToMany, @ManyToMany), JPQL/Native queries, projections, pagination, and solving the N+1 query problem.
+• Transaction Management. Declarative transactions with @Transactional, isolation levels, and propagation.
+• Database Migrations. Version-controlling database schemas using Flyway or Liquibase.
+• NoSQL & Caching. Redis (for caching and distributed sessions), MongoDB, and Spring Cache annotations (@Cacheable, Caffeine).
+
+5. Security
+
+• Spring Security. Security filter chains, authentication vs. authorization, password hashing (BCrypt), and method-level security (@PreAuthorize).
+• Modern Auth Standards. Stateless authentication with JWT (JSON Web Tokens), OAuth 2.0, OpenID Connect (OIDC), and identity providers like Keycloak or Okta.
+• Web Protections. Configuring CORS, CSRF protection, and HTTPS/SSL.
+
+6. Testing & Quality Assurance
+
+• Unit Testing. JUnit 5 and Mockito for isolating business logic.
+• Integration & Slice Testing. @SpringBootTest, @WebMvcTest (with MockMvc), and @DataJpaTest.
+• Containerized Testing. Using Testcontainers to spin up real Dockerized databases and message brokers during test runs.
+
+7. Architecture, Messaging & Cloud (Intermediate to Senior)
+
+• Design & Architecture. SOLID principles, clean/layered architecture, Domain-Driven Design (DDD), and Microservices patterns.
+• Event-Driven & Messaging. Asynchronous communication using Apache Kafka or RabbitMQ (Spring Kafka / Spring AMQP).
+• Distributed Systems (Spring Cloud). Service discovery, API Gateways, centralized configuration, and fault tolerance/circuit breakers with Resilience4j.
+• Reactive & AI. Non-blocking programming with Spring WebFlux and integrating LLMs using Spring AI.
+
+8. Observability, DevOps & Deployment
+
+• Monitoring & Logging. Spring Boot Actuator, Micrometer (metrics for Prometheus/Grafana), distributed tracing (OpenTelemetry), and structured logging (SLF4J, Logback, ELK/Loki).
+• Containers & Cloud. Packaging executable JARs, containerizing with Docker, orchestrating with Kubernetes, and deploying to AWS, GCP, or Azure.
+• CI/CD & Performance. Automated pipelines (GitHub Actions, Jenkins) and startup optimization (GraalVM Native Image, Class Data Sharing)

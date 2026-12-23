@@ -1,0 +1,43 @@
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: ${DB_NAME:-expense_tracker}
+      POSTGRES_USER: ${DB_USER:-expense_tracker}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD first}
+    ports:
+      - "127.0.0.1:${DB_PORT:-5433}:5432"
+    volumes:
+      - expense-data:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  api:
+    image: expense-tracker:local
+    build:
+      context: .
+      args:
+        JAVA_BUILD_IMAGE: ${JAVA_BUILD_IMAGE:-eclipse-temurin:21-jdk-jammy}
+        JAVA_RUNTIME_IMAGE: ${JAVA_RUNTIME_IMAGE:-eclipse-temurin:21-jre-jammy}
+    environment:
+      SPRING_PROFILES_ACTIVE: production
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:-expense_tracker}
+      DB_USER: ${DB_USER:-expense_tracker}
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD first}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET first}
+      JWT_ISSUER: ${JWT_ISSUER:-expense-tracker}
+      JWT_AUDIENCE: ${JWT_AUDIENCE:-expense-tracker-api}
+      JWT_LIFETIME: ${JWT_LIFETIME:-15m}
+      VIRTUAL_THREADS_ENABLED: ${VIRTUAL_THREADS_ENABLED:-false}
+    ports:
+      - "127.0.0.1:${API_PORT:-8080}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    stop_grace_period: 30s
+volumes:
+  expense-data:

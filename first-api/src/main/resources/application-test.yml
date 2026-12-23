@@ -1,0 +1,7 @@
+app:
+  api-docs:
+    enabled: true
+logging:
+  structured:
+    format:
+      console: logstash

@@ -1,0 +1,10 @@
+target/
+**/target/
+exercises/
+benchmarks/
+docs/
+.git/
+.idea/
+.env
+.env.*
+*.log

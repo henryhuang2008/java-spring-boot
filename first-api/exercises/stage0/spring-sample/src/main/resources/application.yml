@@ -1,0 +1,4 @@
+server:
+  port: 18080
+demo:
+  message: Hello from a constructor-injected service

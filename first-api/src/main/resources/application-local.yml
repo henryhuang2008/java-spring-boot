@@ -1,0 +1,10 @@
+spring:
+  config:
+    import: "optional:file:./.env[.properties]"
+app:
+  api-docs:
+    enabled: true
+logging:
+  structured:
+    format:
+      console: logstash

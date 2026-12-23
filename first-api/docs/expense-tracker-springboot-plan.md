@@ -211,9 +211,9 @@ Enforce one budget per `(user_id, category_id, month_year)`. Validate `month_yea
 
 Once the core application is complete, choose one extension at a time and measure its effect:
 
-1. **Advanced persistence:** Add optimistic locking to a concurrent update path; test the conflict. Explore projections, query plans, and transaction isolation.
-2. **Caching:** Cache monthly budget summaries only after measuring a slow query. Include the user ID in cache keys and test invalidation when expenses or budgets change.
-3. **Notifications:** Define an alert rule, then publish a domain event when a budget reaches 90%. Compare an in-process event with Kafka or RabbitMQ; test retries and duplicate delivery before adopting a broker.
+1. **Advanced persistence:** Add optimistic locking to a concurrent update path; test the conflict. Explore projections, query plans, and transaction isolation. See the [persistence plan](persistence-plan.md).
+2. **Caching:** Cache monthly budget summaries only after measuring a slow query. Include the user ID in cache keys and test invalidation when expenses or budgets change. See the [Redis caching plan](caching-plan.md).
+3. **Notifications:** Define an alert rule, then publish a domain event when a budget reaches 90%. Compare an in-process event with RabbitMQ and test retries and duplicate delivery. See the [notifications plan](notifications-plan.md).
 4. **Virtual threads:** Enable Java 21 virtual threads and benchmark a representative workload before and after. Record throughput, latency, and any blocking bottleneck.
-5. **Operations:** Add metrics and tracing, then use a load test and an intentional failure to explain what the telemetry shows.
+5. **Operations:** Add metrics and tracing, then use a load test and an intentional failure to explain what the telemetry shows. See the [observability plan](observability-plan.md).
 6. **Spring JDBC practice:** After learning JPA and SQL, use `JdbcTemplate` for a user-scoped expense query with parameterized SQL. Compare it with the existing JPA repository and test it against PostgreSQL without replacing the existing JPA implementation.

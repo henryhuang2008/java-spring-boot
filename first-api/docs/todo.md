@@ -136,8 +136,8 @@ Work through the [Stage 0 exercise and environment notes](stage-0-foundations.md
 
 ## Optional Extensions — Choose One at a Time
 
-- [ ] **Persistence:** Add optimistic locking to a concurrent update path and test the conflict; inspect query plans and transaction isolation.
-- [ ] **Caching:** Measure a slow summary query, then cache it with user-aware keys and tested invalidation after writes.
-- [ ] **Notifications:** Define a 90% budget alert rule and compare in-process events with a broker; test retries and duplicate delivery.
+- [ ] **Persistence:** Add optimistic locking to a concurrent update path and test the conflict; inspect query plans and transaction isolation. Follow the [persistence implementation plan](persistence-plan.md).
+- [ ] **Caching (next):** Measure a slow summary query, then cache it with user-aware keys and tested invalidation after writes. Follow the [caching implementation plan](caching-plan.md).
+- [ ] **Notifications (after caching):** Define a 90% budget alert rule and compare in-process events with a broker; test retries and duplicate delivery. Follow the [notifications implementation plan](notifications-plan.md).
 - [x] **Virtual threads:** Benchmark throughput and latency before and after enabling virtual threads, then explain the result. See [benchmark report and raw results](virtual-threads-benchmark.md).
-- [ ] **Observability:** Add metrics and tracing; use a load test and a deliberate failure to investigate service behavior.
+- [ ] **Observability:** Add metrics and tracing; use a load test and a deliberate failure to investigate service behavior. Follow the [observability implementation plan](observability-plan.md).

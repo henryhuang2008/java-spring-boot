@@ -6,31 +6,28 @@ import com.example.expensetracker.exception.InvalidRequestException;
 import com.example.expensetracker.exception.ResourceNotFoundException;
 import com.example.expensetracker.repository.*;
 import com.example.expensetracker.security.CurrentUser;
-import java.math.BigDecimal;
 import java.time.YearMonth;
-import java.util.Map;
-import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class BudgetService {
     private final BudgetRepository budgets;
-    private final ExpenseRepository expenses;
     private final CategoryRepository categories;
     private final CurrentUser currentUser;
     private final UserRepository users;
     private final BudgetSummaryCalculator calculator;
+    private final BudgetAlertService alerts;
 
-    public BudgetService(BudgetRepository budgets, ExpenseRepository expenses,
+    public BudgetService(BudgetRepository budgets,
                          CategoryRepository categories, CurrentUser currentUser, UserRepository users,
-                         BudgetSummaryCalculator calculator) {
+                         BudgetSummaryCalculator calculator, BudgetAlertService alerts) {
         this.budgets = budgets;
-        this.expenses = expenses;
         this.categories = categories;
         this.currentUser = currentUser;
         this.users = users;
         this.calculator = calculator;
+        this.alerts = alerts;
     }
 
     @Transactional
@@ -41,6 +38,7 @@ public class BudgetService {
         }
 
         var user = currentUser.get();
+        alerts.lockOwner(user.getId());
         var category = categories.findOwnedForUpdate(categoryId, user.getId())
                 .orElseThrow(() -> new ResourceNotFoundException("Category not found."));
         String monthYear = parsedMonth.toString();
@@ -49,11 +47,15 @@ public class BudgetService {
         if (existing.isPresent()) {
             Budget budget = existing.get();
             budget.replaceLimit(request.limitAmount());
+            budgets.flush();
+            alerts.evaluate(user.getId(), categoryId, category.getName(), parsedMonth);
             users.bumpSummaryRevision(user.getId());
             return new BudgetWriteResult(toResponse(budget), false);
         }
 
         Budget budget = budgets.save(new Budget(monthYear, request.limitAmount(), category, user));
+        budgets.flush();
+        alerts.evaluate(user.getId(), categoryId, category.getName(), parsedMonth);
         users.bumpSummaryRevision(user.getId());
         return new BudgetWriteResult(toResponse(budget), true);
     }

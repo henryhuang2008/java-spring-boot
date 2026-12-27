@@ -29,6 +29,7 @@ class BudgetServiceTest {
     @Mock CurrentUser currentUser;
     @Mock com.example.expensetracker.repository.UserRepository users;
     @Mock BudgetSummaryCalculator calculator;
+    @Mock BudgetAlertService alerts;
     @Mock User user;
     @Mock Category food;
     @Mock Category travel;
@@ -49,6 +50,6 @@ class BudgetServiceTest {
     @Test
     void invalidMonthFailsBeforeAccessingData() {
         assertThrows(InvalidRequestException.class, () -> service.summary("2025-13"));
-        verifyNoInteractions(currentUser, budgets, expenses, categories, users, calculator);
+        verifyNoInteractions(currentUser, budgets, expenses, categories, users, calculator, alerts);
     }
 }

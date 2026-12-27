@@ -19,6 +19,15 @@ services:
     profiles: [cache]
     ports:
       - "127.0.0.1:${REDIS_PORT:-6379}:6379"
+  rabbitmq:
+    image: rabbitmq:4-management-alpine
+    profiles: [notifications]
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-expense_tracker}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-}
+    ports:
+      - "127.0.0.1:${RABBITMQ_PORT:-5672}:5672"
+      - "127.0.0.1:${RABBITMQ_MANAGEMENT_PORT:-15672}:15672"
   api:
     image: expense-tracker:local
     build:
@@ -42,6 +51,14 @@ services:
       CACHE_TTL: ${CACHE_TTL:-5m}
       REDIS_HOST: redis
       REDIS_PORT: 6379
+      NOTIFICATION_TRANSPORT: ${NOTIFICATION_TRANSPORT:-local}
+      NOTIFICATION_POLL_DELAY: ${NOTIFICATION_POLL_DELAY:-2s}
+      NOTIFICATION_RETRY_ATTEMPTS: ${NOTIFICATION_RETRY_ATTEMPTS:-3}
+      NOTIFICATION_RETRY_DELAY: ${NOTIFICATION_RETRY_DELAY:-500ms}
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USER: ${RABBITMQ_USER:-expense_tracker}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-}
     ports:
       - "127.0.0.1:${API_PORT:-8080}:8080"
     depends_on:

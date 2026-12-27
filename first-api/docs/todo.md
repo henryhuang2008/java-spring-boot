@@ -137,6 +137,6 @@ Work through the [Stage 0 exercise and environment notes](stage-0-foundations.md
 
 - [ ] **Persistence:** Add optimistic locking to a concurrent update path and test the conflict; inspect query plans and transaction isolation. Follow the [persistence implementation plan](persistence-plan.md). add @Version field to avoid 2 transation call at the same time
 - [ ] **Caching (in progress):** Redis-backed budget summary caching and a read-only benchmark are implemented. Follow the remaining tests and mixed workload in the [caching implementation plan](caching-plan.md) and [benchmark report](caching-benchmark.md).
-- [ ] **Notifications (after caching):** Define a 90% budget alert rule and compare in-process events with a broker; test retries and duplicate delivery. Follow the [notifications implementation plan](notifications-plan.md).
+- [ ] **Notifications (in progress):** The 90% rule, owner-scoped API, local events, and RabbitMQ outbox are implemented. Follow the remaining checks in the [notifications implementation plan](notifications-plan.md) and [notes](notifications-notes.md).
 - [x] **Virtual threads:** Benchmark throughput and latency before and after enabling virtual threads, then explain the result. See [benchmark report and raw results](virtual-threads-benchmark.md).
 - [ ] **Observability:** Add metrics and tracing; use a load test and a deliberate failure to investigate service behavior. Follow the [observability implementation plan](observability-plan.md).

@@ -70,6 +70,10 @@ abstract class AuthenticatedITSupport {
         return authorized(MockMvcRequestBuilders.delete(path, variables));
     }
 
+    protected MockHttpServletRequestBuilder patch(String path, Object... variables) {
+        return authorized(MockMvcRequestBuilders.patch(path, variables));
+    }
+
     private MockHttpServletRequestBuilder authorized(MockHttpServletRequestBuilder builder) {
         return builder.header("Authorization", "Bearer " + accessToken);
     }

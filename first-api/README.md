@@ -66,6 +66,8 @@ Login returns a bearer access token and its expiry duration. Only the two authen
 | PUT | `/api/budgets/{month}/{categoryId}` |
 | GET | `/api/budgets/summary?month=YYYY-MM` |
 | GET | `/api/reports/expense-breakdown?month=YYYY-MM` |
+| GET | `/api/notifications?page=0&size=20` |
+| PATCH | `/api/notifications/{id}/read` |
 
 Category request example: `{"name":"Food"}`. Expense request example: `{"amount":12.40,"description":"Lunch","expenseDate":"2026-12-22","categoryId":1}`. An expense `PUT` replaces all four fields and requires each one. A category in use returns HTTP `409`. Missing resources return `404`.
 
@@ -82,6 +84,16 @@ The monthly summary returns `month` and a `categories` array containing each own
 The budget summary cache is disabled by default. To enable it for a local run, start Redis with `docker compose --profile cache up -d redis`, set `CACHE_ENABLED=true` in `.env`, and restart the API. `REDIS_HOST` and `REDIS_PORT` select the Redis server, and `CACHE_TTL` defaults to `5m`. The API container uses the Compose service name `redis`. When Redis is temporarily unavailable, summary requests calculate from PostgreSQL. The cache stores a JSON summary under the authenticated user's ID, month, and database revision. Expense, category, and budget writes increment the owner's revision in the same transaction. Old entries expire after the TTL. Redis is optional for readiness because the API can calculate summaries from PostgreSQL.
 
 The expense breakdown report uses `JdbcClient` to return `month`, `total`, and a `categories` array with `categoryId`, `categoryName`, and `amount`. It includes categories with expenses during the month, ordered by category ID. An empty month returns a zero total and an empty array. The SQL uses the authenticated user's ID and the same month boundaries as the budget summary.
+
+### Budget alerts
+
+An alert is created when a category's spending for a month reaches at least 90% of its budget. For example, spending of 90.00 against a 100.00 limit qualifies, while 89.99 does not. Creating or lowering a budget can also trigger an alert. Each user, category, and month has at most one alert. The alert records the category name, spending, limit, month, and creation time as a historical snapshot. Later spending decreases do not remove it.
+
+`GET /api/notifications` returns only the authenticated user's alerts, newest first. It uses the same `page` and `size` rules as the expense list. `PATCH /api/notifications/{id}/read` returns `204` and can be repeated. Another user's ID returns `404`. These endpoints are available in Swagger UI.
+
+By default, `NOTIFICATION_TRANSPORT=local` delivers a Spring event after the expense or budget transaction commits. To use RabbitMQ, set `NOTIFICATION_TRANSPORT=rabbit`, set a nonempty `RABBITMQ_PASSWORD` in `.env`, run `docker compose --profile notifications up -d rabbitmq`, and restart the API. The root `.env` supplies `RABBITMQ_HOST`, `RABBITMQ_PORT`, `RABBITMQ_USER`, and `RABBITMQ_PASSWORD` for a local Java run. The API container uses the Compose hostname `rabbitmq`. For the full container stack, run `docker compose --profile notifications up --build -d --wait` with the same `.env`.
+
+In RabbitMQ mode, qualifying writes commit an outbox event in PostgreSQL. A publisher polls pending events, waits for broker confirmation, and retries temporary failures with increasing delays. `NOTIFICATION_POLL_DELAY` defaults to `2s`. The consumer creates the notification idempotently. `NOTIFICATION_RETRY_ATTEMPTS` defaults to `3` and `NOTIFICATION_RETRY_DELAY` to `500ms`. After those attempts fail, RabbitMQ routes the message to `budget.alert.dead`. The management UI is available at `http://localhost:15672` by default when the optional broker is running. Notifications stay in PostgreSQL and are visible through the API. See [notifications notes](docs/notifications-notes.md) for delivery behavior and limitations.
 
 Application errors use JSON Problem Details. Invalid request fields include an `errors` array with field and message entries.
 

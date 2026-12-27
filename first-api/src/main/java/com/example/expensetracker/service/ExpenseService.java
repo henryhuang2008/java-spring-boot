@@ -9,6 +9,7 @@ import com.example.expensetracker.security.CurrentUser;
 import jakarta.persistence.criteria.Predicate;
 import java.util.ArrayList;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
@@ -21,13 +22,15 @@ public class ExpenseService {
     private final CategoryRepository categories;
     private final CurrentUser currentUser;
     private final UserRepository users;
+    private final BudgetAlertService alerts;
 
     public ExpenseService(ExpenseRepository expenses, CategoryRepository categories, CurrentUser currentUser,
-                          UserRepository users) {
+                          UserRepository users, BudgetAlertService alerts) {
         this.expenses = expenses;
         this.categories = categories;
         this.currentUser = currentUser;
         this.users = users;
+        this.alerts = alerts;
     }
 
     @Transactional(readOnly = true)
@@ -83,8 +86,11 @@ public class ExpenseService {
     @Transactional
     public ExpenseResponse create(ExpenseRequest request) {
         User user = currentUser.get();
+        alerts.lockOwner(user.getId());
         Category category = findCategory(request.categoryId(), user.getId());
         var saved = expenses.save(new Expense(request.amount(), request.description(), request.expenseDate(), category, user));
+        expenses.flush();
+        alerts.evaluate(user.getId(), category.getId(), category.getName(), YearMonth.from(request.expenseDate()));
         users.bumpSummaryRevision(user.getId());
         return toResponse(saved);
     }
@@ -92,9 +98,18 @@ public class ExpenseService {
     @Transactional
     public ExpenseResponse update(Long id, ExpenseRequest request) {
         Long userId = currentUser.get().getId();
+        alerts.lockOwner(userId);
         Expense expense = findExpense(id, userId);
+        Long previousCategoryId = expense.getCategory().getId();
+        String previousCategoryName = expense.getCategory().getName();
+        YearMonth previousMonth = YearMonth.from(expense.getExpenseDate());
         Category category = findCategory(request.categoryId(), userId);
         expense.update(request.amount(), request.description(), request.expenseDate(), category);
+        expenses.flush();
+        alerts.evaluate(userId, previousCategoryId, previousCategoryName, previousMonth);
+        if (!previousCategoryId.equals(category.getId()) || !previousMonth.equals(YearMonth.from(request.expenseDate()))) {
+            alerts.evaluate(userId, category.getId(), category.getName(), YearMonth.from(request.expenseDate()));
+        }
         users.bumpSummaryRevision(userId);
         return toResponse(expense);
     }
@@ -102,7 +117,14 @@ public class ExpenseService {
     @Transactional
     public void delete(Long id) {
         Long userId = currentUser.get().getId();
-        expenses.delete(findExpense(id, userId));
+        alerts.lockOwner(userId);
+        Expense expense = findExpense(id, userId);
+        Long categoryId = expense.getCategory().getId();
+        String categoryName = expense.getCategory().getName();
+        YearMonth month = YearMonth.from(expense.getExpenseDate());
+        expenses.delete(expense);
+        expenses.flush();
+        alerts.evaluate(userId, categoryId, categoryName, month);
         users.bumpSummaryRevision(userId);
     }
 

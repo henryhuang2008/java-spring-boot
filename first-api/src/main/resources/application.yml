@@ -16,6 +16,13 @@ spring:
       port: ${REDIS_PORT:6379}
       timeout: 500ms
       connect-timeout: 500ms
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:expense_tracker}
+    password: ${RABBITMQ_PASSWORD:}
+    connection-timeout: 1s
+    publisher-confirm-type: correlated
   jpa:
     open-in-view: false
     hibernate:
@@ -29,6 +36,8 @@ server:
 management:
   health:
     redis:
+      enabled: false
+    rabbit:
       enabled: false
   endpoints:
     web:
@@ -51,6 +60,11 @@ springdoc:
   swagger-ui:
     enabled: ${app.api-docs.enabled:false}
 app:
+  notifications:
+    transport: ${NOTIFICATION_TRANSPORT:local}
+    poll-delay: ${NOTIFICATION_POLL_DELAY:2s}
+    retry-attempts: ${NOTIFICATION_RETRY_ATTEMPTS:3}
+    retry-delay: ${NOTIFICATION_RETRY_DELAY:500ms}
   cache:
     enabled: ${CACHE_ENABLED:false}
     ttl: ${CACHE_TTL:5m}

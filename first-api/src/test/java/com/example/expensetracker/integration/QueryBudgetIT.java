@@ -29,18 +29,26 @@ class QueryBudgetIT extends AuthenticatedITSupport {
     private final MockMvc mvc;
     private final JdbcTemplate jdbc;
     private final EntityManagerFactory entityManagerFactory;
+    private final org.springframework.transaction.PlatformTransactionManager transactionManager;
+    private final com.example.expensetracker.service.BudgetAlertService alerts;
     private Long ownerId;
     private Long otherId;
 
     @Autowired
-    QueryBudgetIT(MockMvc mvc, JdbcTemplate jdbc, EntityManagerFactory entityManagerFactory) {
+    QueryBudgetIT(MockMvc mvc, JdbcTemplate jdbc, EntityManagerFactory entityManagerFactory,
+                  org.springframework.transaction.PlatformTransactionManager transactionManager,
+                  com.example.expensetracker.service.BudgetAlertService alerts) {
         this.mvc = mvc;
         this.jdbc = jdbc;
         this.entityManagerFactory = entityManagerFactory;
+        this.transactionManager = transactionManager;
+        this.alerts = alerts;
     }
 
     @BeforeEach
     void resetTestData() throws Exception {
+        jdbc.update("DELETE FROM notifications");
+        jdbc.update("DELETE FROM budget_alert_events");
         jdbc.update("DELETE FROM budgets");
         jdbc.update("DELETE FROM expenses");
         jdbc.update("DELETE FROM categories");
@@ -188,7 +196,121 @@ class QueryBudgetIT extends AuthenticatedITSupport {
         mvc.perform(get("/api/budgets/summary").param("month", "2025-1")).andExpect(status().isBadRequest());
         mvc.perform(get("/api/budgets/summary")).andExpect(status().isBadRequest());
         assertEquals(0, jdbc.queryForObject("SELECT COUNT(*) FROM budgets", Integer.class));
+        assertEquals(0, jdbc.queryForObject("SELECT COUNT(*) FROM budget_alert_events", Integer.class));
     }
+
+    @Test
+    void thresholdCreatesOneOwnedNotificationAfterCommit() throws Exception {
+        Long food = category(ownerId, "Food");
+        Long otherCategory = category(otherId, "Food");
+        mvc.perform(put("/api/budgets/2025-12/{id}", food).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"limitAmount\":100.00}")).andExpect(status().isCreated());
+        mvc.perform(post("/api/expenses").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"amount\":89.99,\"description\":\"Meal\",\"expenseDate\":\"2025-12-01\",\"categoryId\":" + food + "}"))
+                .andExpect(status().isCreated());
+        mvc.perform(get("/api/notifications")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElements").value(0));
+        mvc.perform(post("/api/expenses").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"amount\":0.01,\"description\":\"Meal\",\"expenseDate\":\"2025-12-31\",\"categoryId\":" + food + "}"))
+                .andExpect(status().isCreated());
+        mvc.perform(post("/api/expenses").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"amount\":10.00,\"description\":\"Meal\",\"expenseDate\":\"2025-12-31\",\"categoryId\":" + food + "}"))
+                .andExpect(status().isCreated());
+        mvc.perform(get("/api/notifications")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.content[0].categoryName").value("Food"))
+                .andExpect(jsonPath("$.content[0].spentAmount").value(90.00))
+                .andExpect(jsonPath("$.content[0].limitAmount").value(100.00))
+                .andExpect(jsonPath("$.content[0].readAt").value(org.hamcrest.Matchers.nullValue()));
+        Long notificationId = jdbc.queryForObject("SELECT id FROM notifications WHERE user_id = ?", Long.class, ownerId);
+        mvc.perform(patch("/api/notifications/{id}/read", notificationId)).andExpect(status().isNoContent());
+        mvc.perform(patch("/api/notifications/{id}/read", notificationId)).andExpect(status().isNoContent());
+        mvc.perform(patch("/api/notifications/999999/read")).andExpect(status().isNotFound());
+        mvc.perform(get("/api/notifications").param("size", "101")).andExpect(status().isBadRequest());
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/api/notifications"))
+                .andExpect(status().isUnauthorized());
+        assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM notifications WHERE user_id = ?", Integer.class, otherId));
+        assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM notifications WHERE category_id = ?", Integer.class, otherCategory));
+        signIn(mvc, "notification-reader@example.invalid");
+        mvc.perform(get("/api/notifications")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElements").value(0));
+        mvc.perform(patch("/api/notifications/{id}/read", notificationId)).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void loweringBudgetCreatesAlertForExistingSpendingAndMonthIsScoped() throws Exception {
+        Long food = category(ownerId, "Food");
+        expense(ownerId, food, "2025-11-30", "100.00");
+        expense(ownerId, food, "2025-12-01", "45.00");
+        mvc.perform(put("/api/budgets/2025-12/{id}", food).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"limitAmount\":100.00}")).andExpect(status().isCreated());
+        mvc.perform(get("/api/notifications")).andExpect(jsonPath("$.totalElements").value(0));
+        mvc.perform(put("/api/budgets/2025-12/{id}", food).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"limitAmount\":50.00}")).andExpect(status().isOk());
+        mvc.perform(get("/api/notifications")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.content[0].spentAmount").value(45.00))
+                .andExpect(jsonPath("$.content[0].month").value("2025-12"));
+    }
+
+    @Test
+    void simultaneousExpensesTogetherCrossThresholdOnce() throws Exception {
+        Long food = category(ownerId, "Food");
+        mvc.perform(put("/api/budgets/2025-12/{id}", food).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"limitAmount\":100.00}")).andExpect(status().isCreated());
+        var first = post("/api/expenses").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"amount\":45.00,\"description\":\"Meal\",\"expenseDate\":\"2025-12-01\",\"categoryId\":" + food + "}");
+        var second = post("/api/expenses").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"amount\":45.00,\"description\":\"Meal\",\"expenseDate\":\"2025-12-02\",\"categoryId\":" + food + "}");
+        try (var executor = java.util.concurrent.Executors.newFixedThreadPool(2)) {
+            var start = new java.util.concurrent.CountDownLatch(1);
+            var one = executor.submit(() -> { start.await(); return mvc.perform(first).andReturn().getResponse().getStatus(); });
+            var two = executor.submit(() -> { start.await(); return mvc.perform(second).andReturn().getResponse().getStatus(); });
+            start.countDown();
+            assertEquals(201, one.get());
+            assertEquals(201, two.get());
+        }
+        mvc.perform(get("/api/notifications")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.content[0].spentAmount").value(90.00));
+    }
+
+    @Test
+    void movingExpenseIntoBudgetMonthCreatesAlert() throws Exception {
+        Long food = category(ownerId, "Food");
+        mvc.perform(put("/api/budgets/2025-12/{id}", food).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"limitAmount\":100.00}")).andExpect(status().isCreated());
+        String created = mvc.perform(post("/api/expenses").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"amount\":90.00,\"description\":\"Meal\",\"expenseDate\":\"2026-01-01\",\"categoryId\":" + food + "}"))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        long expenseId = ((Number) com.jayway.jsonpath.JsonPath.read(created, "$.id")).longValue();
+        mvc.perform(get("/api/notifications")).andExpect(jsonPath("$.totalElements").value(0));
+        mvc.perform(put("/api/expenses/{id}", expenseId).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"amount\":90.00,\"description\":\"Meal\",\"expenseDate\":\"2025-12-31\",\"categoryId\":" + food + "}"))
+                .andExpect(status().isOk());
+        mvc.perform(get("/api/notifications")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.content[0].month").value("2025-12"));
+    }
+
+    @Test
+    void rolledBackExpenseAndAlertProduceNoNotification() throws Exception {
+        Long food = category(ownerId, "Food");
+        mvc.perform(put("/api/budgets/2025-12/{id}", food).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"limitAmount\":100.00}")).andExpect(status().isCreated());
+        var transaction = new org.springframework.transaction.support.TransactionTemplate(transactionManager);
+        org.junit.jupiter.api.Assertions.assertThrows(IllegalStateException.class, () ->
+                transaction.executeWithoutResult(status -> {
+                    alerts.lockOwner(ownerId);
+                    expense(ownerId, food, "2025-12-01", "90.00");
+                    alerts.evaluate(ownerId, food, "Food", java.time.YearMonth.of(2025, 12));
+                    throw new IllegalStateException("Force rollback after alert evaluation");
+                }));
+        assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM budget_alert_events WHERE user_id = ?", Integer.class, ownerId));
+        assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM notifications WHERE user_id = ?", Integer.class, ownerId));
+        assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM expenses WHERE user_id = ?", Integer.class, ownerId));
+    }
+
 
     @Test
     void fetchingCategoriesTogetherEliminatesNPlusOneQueries() {

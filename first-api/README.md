@@ -65,6 +65,7 @@ Login returns a bearer access token and its expiry duration. Only the two authen
 | GET, PUT, DELETE | `/api/expenses/{id}` |
 | PUT | `/api/budgets/{month}/{categoryId}` |
 | GET | `/api/budgets/summary?month=YYYY-MM` |
+| GET | `/api/reports/expense-breakdown?month=YYYY-MM` |
 
 Category request example: `{"name":"Food"}`. Expense request example: `{"amount":12.40,"description":"Lunch","expenseDate":"2026-12-22","categoryId":1}`. An expense `PUT` replaces all four fields and requires each one. A category in use returns HTTP `409`. Missing resources return `404`.
 
@@ -77,6 +78,8 @@ Category request example: `{"name":"Food"}`. Expense request example: `{"amount"
 `PUT /api/budgets/2026-12/1` accepts `{"limitAmount":100.00}`. It returns `201` for the initial creation and `200` for replacement with the existing budget ID. A month must contain a four-digit positive year and a valid two-digit month.
 
 The monthly summary returns `month` and a `categories` array containing each owned category, its spending, budget limit, and remaining amount. Spending includes expenses from the first day of the month up to the first day of the next month. Categories without spending report zero. Categories without a budget return null for limit and remaining amount. Negative remaining amounts indicate overspending.
+
+The expense breakdown report uses `JdbcClient` to return `month`, `total`, and a `categories` array with `categoryId`, `categoryName`, and `amount`. It includes categories with expenses during the month, ordered by category ID. An empty month returns a zero total and an empty array. The SQL uses the authenticated user's ID and the same month boundaries as the budget summary.
 
 Application errors use JSON Problem Details. Invalid request fields include an `errors` array with field and message entries.
 

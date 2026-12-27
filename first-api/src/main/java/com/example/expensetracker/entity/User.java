@@ -26,4 +26,5 @@ public class User {
     public String getEmail() { return email; }
     public String getPasswordHash() { return passwordHash; }
     public String getFullName() { return fullName; }
+    public Instant getCreatedAt() { return createdAt; }
 }

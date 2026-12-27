@@ -141,6 +141,39 @@ class QueryBudgetIT extends AuthenticatedITSupport {
     }
 
     @Test
+    void jdbcExpenseBreakdownUsesMonthBoundariesAndAuthenticatedOwner() throws Exception {
+        Long food = category(ownerId, "Food");
+        Long travel = category(ownerId, "Travel");
+        Long hidden = category(otherId, "Hidden");
+        expense(ownerId, food, "2025-11-30", "100.00");
+        expense(ownerId, food, "2025-12-01", "10.25");
+        expense(ownerId, food, "2025-12-31", "25.50");
+        expense(ownerId, travel, "2025-12-10", "8.00");
+        expense(ownerId, food, "2026-01-01", "50.00");
+        expense(otherId, hidden, "2025-12-10", "999.00");
+
+        mvc.perform(get("/api/reports/expense-breakdown").param("month", "2025-12"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.month").value("2025-12"))
+                .andExpect(jsonPath("$.total").value(43.75))
+                .andExpect(jsonPath("$.categories.length()").value(2))
+                .andExpect(jsonPath("$.categories[0].categoryId").value(food))
+                .andExpect(jsonPath("$.categories[0].categoryName").value("Food"))
+                .andExpect(jsonPath("$.categories[0].amount").value(35.75))
+                .andExpect(jsonPath("$.categories[1].categoryId").value(travel))
+                .andExpect(jsonPath("$.categories[1].amount").value(8));
+        mvc.perform(get("/api/reports/expense-breakdown").param("month", "2026-02"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.total").value(0))
+                .andExpect(jsonPath("$.categories").isEmpty());
+        mvc.perform(get("/api/reports/expense-breakdown").param("month", "2025-13"))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.status").value(400));
+        mvc.perform(get("/api/reports/expense-breakdown")).andExpect(status().isBadRequest());
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                        .get("/api/reports/expense-breakdown").param("month", "2025-12"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
     void invalidBudgetsAndForeignCategoriesAreRejected() throws Exception {
         Long food = category(ownerId, "Food");
         Long hidden = category(otherId, "Hidden");

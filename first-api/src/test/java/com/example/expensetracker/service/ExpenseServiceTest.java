@@ -25,6 +25,7 @@ class ExpenseServiceTest {
     @Mock ExpenseRepository expenses;
     @Mock CategoryRepository categories;
     @Mock CurrentUser currentUser;
+    @Mock com.example.expensetracker.repository.UserRepository users;
     @Mock User user;
     @InjectMocks ExpenseService service;
 

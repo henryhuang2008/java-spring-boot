@@ -79,6 +79,8 @@ Category request example: `{"name":"Food"}`. Expense request example: `{"amount"
 
 The monthly summary returns `month` and a `categories` array containing each owned category, its spending, budget limit, and remaining amount. Spending includes expenses from the first day of the month up to the first day of the next month. Categories without spending report zero. Categories without a budget return null for limit and remaining amount. Negative remaining amounts indicate overspending.
 
+The budget summary cache is disabled by default. To enable it for a local run, start Redis with `docker compose --profile cache up -d redis`, set `CACHE_ENABLED=true` in `.env`, and restart the API. `REDIS_HOST` and `REDIS_PORT` select the Redis server, and `CACHE_TTL` defaults to `5m`. The API container uses the Compose service name `redis`. When Redis is temporarily unavailable, summary requests calculate from PostgreSQL. The cache stores a JSON summary under the authenticated user's ID, month, and database revision. Expense, category, and budget writes increment the owner's revision in the same transaction. Old entries expire after the TTL. Redis is optional for readiness because the API can calculate summaries from PostgreSQL.
+
 The expense breakdown report uses `JdbcClient` to return `month`, `total`, and a `categories` array with `categoryId`, `categoryName`, and `amount`. It includes categories with expenses during the month, ordered by category ID. An empty month returns a zero total and an empty array. The SQL uses the authenticated user's ID and the same month boundaries as the budget summary.
 
 Application errors use JSON Problem Details. Invalid request fields include an `errors` array with field and message entries.

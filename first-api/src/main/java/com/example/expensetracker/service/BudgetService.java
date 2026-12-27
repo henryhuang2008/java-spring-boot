@@ -19,13 +19,18 @@ public class BudgetService {
     private final ExpenseRepository expenses;
     private final CategoryRepository categories;
     private final CurrentUser currentUser;
+    private final UserRepository users;
+    private final BudgetSummaryCalculator calculator;
 
     public BudgetService(BudgetRepository budgets, ExpenseRepository expenses,
-                         CategoryRepository categories, CurrentUser currentUser) {
+                         CategoryRepository categories, CurrentUser currentUser, UserRepository users,
+                         BudgetSummaryCalculator calculator) {
         this.budgets = budgets;
         this.expenses = expenses;
         this.categories = categories;
         this.currentUser = currentUser;
+        this.users = users;
+        this.calculator = calculator;
     }
 
     @Transactional
@@ -44,31 +49,21 @@ public class BudgetService {
         if (existing.isPresent()) {
             Budget budget = existing.get();
             budget.replaceLimit(request.limitAmount());
+            users.bumpSummaryRevision(user.getId());
             return new BudgetWriteResult(toResponse(budget), false);
         }
 
         Budget budget = budgets.save(new Budget(monthYear, request.limitAmount(), category, user));
+        users.bumpSummaryRevision(user.getId());
         return new BudgetWriteResult(toResponse(budget), true);
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
     public BudgetSummaryResponse summary(String month) {
         YearMonth parsedMonth = parseMonth(month);
         Long userId = currentUser.get().getId();
-        Map<Long, BigDecimal> spending = expenses.sumByCategory(userId, parsedMonth.atDay(1),
-                parsedMonth.plusMonths(1).atDay(1)).stream()
-                .collect(Collectors.toMap(SpendingTotal::categoryId, SpendingTotal::amount));
-        Map<Long, BigDecimal> limits = budgets.findAllByUserIdAndMonthYear(userId, parsedMonth.toString()).stream()
-                .collect(Collectors.toMap(budget -> budget.getCategory().getId(), Budget::getLimitAmount));
-
-        var summaries = categories.findAllByUserIdOrderById(userId).stream().map(category -> {
-            BigDecimal spent = spending.getOrDefault(category.getId(), BigDecimal.ZERO.setScale(2));
-            BigDecimal limit = limits.get(category.getId());
-            BigDecimal remaining = limit == null ? null : limit.subtract(spent);
-            return new CategoryBudgetSummary(category.getId(), category.getName(), spent, limit, remaining);
-        }).toList();
-
-        return new BudgetSummaryResponse(parsedMonth.toString(), summaries);
+        long revision = users.findById(userId).orElseThrow().getSummaryRevision();
+        return calculator.calculate(userId, parsedMonth, revision);
     }
 
     private static YearMonth parseMonth(String month) {

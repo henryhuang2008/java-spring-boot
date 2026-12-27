@@ -20,11 +20,14 @@ public class ExpenseService {
     private final ExpenseRepository expenses;
     private final CategoryRepository categories;
     private final CurrentUser currentUser;
+    private final UserRepository users;
 
-    public ExpenseService(ExpenseRepository expenses, CategoryRepository categories, CurrentUser currentUser) {
+    public ExpenseService(ExpenseRepository expenses, CategoryRepository categories, CurrentUser currentUser,
+                          UserRepository users) {
         this.expenses = expenses;
         this.categories = categories;
         this.currentUser = currentUser;
+        this.users = users;
     }
 
     @Transactional(readOnly = true)
@@ -81,7 +84,9 @@ public class ExpenseService {
     public ExpenseResponse create(ExpenseRequest request) {
         User user = currentUser.get();
         Category category = findCategory(request.categoryId(), user.getId());
-        return toResponse(expenses.save(new Expense(request.amount(), request.description(), request.expenseDate(), category, user)));
+        var saved = expenses.save(new Expense(request.amount(), request.description(), request.expenseDate(), category, user));
+        users.bumpSummaryRevision(user.getId());
+        return toResponse(saved);
     }
 
     @Transactional
@@ -90,12 +95,15 @@ public class ExpenseService {
         Expense expense = findExpense(id, userId);
         Category category = findCategory(request.categoryId(), userId);
         expense.update(request.amount(), request.description(), request.expenseDate(), category);
+        users.bumpSummaryRevision(userId);
         return toResponse(expense);
     }
 
     @Transactional
     public void delete(Long id) {
-        expenses.delete(findExpense(id, currentUser.get().getId()));
+        Long userId = currentUser.get().getId();
+        expenses.delete(findExpense(id, userId));
+        users.bumpSummaryRevision(userId);
     }
 
     private Category findCategory(Long id, Long userId) {

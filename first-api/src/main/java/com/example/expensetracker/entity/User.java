@@ -12,6 +12,7 @@ public class User {
     private String passwordHash;
     private String fullName;
     private Instant createdAt;
+    private long summaryRevision;
 
     protected User() {}
 
@@ -27,4 +28,5 @@ public class User {
     public String getPasswordHash() { return passwordHash; }
     public String getFullName() { return fullName; }
     public Instant getCreatedAt() { return createdAt; }
+    public long getSummaryRevision() { return summaryRevision; }
 }

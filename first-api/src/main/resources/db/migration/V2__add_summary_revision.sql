@@ -1,0 +1,1 @@
+ALTER TABLE users ADD COLUMN summary_revision BIGINT NOT NULL DEFAULT 0;

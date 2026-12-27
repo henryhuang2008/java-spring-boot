@@ -4,6 +4,7 @@ import com.example.expensetracker.dto.*;
 import com.example.expensetracker.entity.Category;
 import com.example.expensetracker.exception.*;
 import com.example.expensetracker.repository.CategoryRepository;
+import com.example.expensetracker.repository.UserRepository;
 import com.example.expensetracker.security.CurrentUser;
 import java.util.List;
 import org.springframework.stereotype.Service;
@@ -13,10 +14,12 @@ import org.springframework.transaction.annotation.Transactional;
 public class CategoryService {
     private final CategoryRepository categories;
     private final CurrentUser currentUser;
+    private final UserRepository users;
 
-    public CategoryService(CategoryRepository categories, CurrentUser currentUser) {
+    public CategoryService(CategoryRepository categories, CurrentUser currentUser, UserRepository users) {
         this.categories = categories;
         this.currentUser = currentUser;
+        this.users = users;
     }
 
     @Transactional(readOnly = true)
@@ -31,15 +34,19 @@ public class CategoryService {
         if (categories.existsByNameAndUserId(request.name(), user.getId())) {
             throw new ResourceConflictException("Category name already exists.");
         }
-        return toResponse(categories.save(new Category(request.name(), user)));
+        var saved = categories.save(new Category(request.name(), user));
+        users.bumpSummaryRevision(user.getId());
+        return toResponse(saved);
     }
 
     @Transactional
     public void delete(Long id) {
-        Category category = categories.findByIdAndUserId(id, currentUser.get().getId())
+        Long userId = currentUser.get().getId();
+        Category category = categories.findByIdAndUserId(id, userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Category not found."));
         categories.delete(category);
         categories.flush();
+        users.bumpSummaryRevision(userId);
     }
 
     private static CategoryResponse toResponse(Category category) {

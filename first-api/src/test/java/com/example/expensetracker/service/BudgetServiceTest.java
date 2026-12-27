@@ -27,6 +27,8 @@ class BudgetServiceTest {
     @Mock ExpenseRepository expenses;
     @Mock CategoryRepository categories;
     @Mock CurrentUser currentUser;
+    @Mock com.example.expensetracker.repository.UserRepository users;
+    @Mock BudgetSummaryCalculator calculator;
     @Mock User user;
     @Mock Category food;
     @Mock Category travel;
@@ -34,32 +36,19 @@ class BudgetServiceTest {
     @InjectMocks BudgetService service;
 
     @Test
-    void monthlySummaryCalculatesRemainingAndRepresentsMissingSpendingAndBudgets() {
+    void monthlySummaryDelegatesWithAuthenticatedUserAndRevision() {
         when(currentUser.get()).thenReturn(user);
         when(user.getId()).thenReturn(42L);
-        when(food.getId()).thenReturn(1L);
-        when(food.getName()).thenReturn("Food");
-        when(travel.getId()).thenReturn(2L);
-        when(travel.getName()).thenReturn("Travel");
-        when(foodBudget.getCategory()).thenReturn(food);
-        when(foodBudget.getLimitAmount()).thenReturn(new BigDecimal("20.00"));
-        when(expenses.sumByCategory(42L, LocalDate.of(2025, 12, 1), LocalDate.of(2026, 1, 1)))
-                .thenReturn(List.of(new SpendingTotal(1L, new BigDecimal("35.75"))));
-        when(budgets.findAllByUserIdAndMonthYear(42L, "2025-12")).thenReturn(List.of(foodBudget));
-        when(categories.findAllByUserIdOrderById(42L)).thenReturn(List.of(food, travel));
-
-        var result = service.summary("2025-12").categories();
-
-        assertEquals(new BigDecimal("-15.75"), result.get(0).remainingAmount());
-        assertEquals(new BigDecimal("0.00"), result.get(1).spentAmount());
-        assertNull(result.get(1).limitAmount());
-        assertNull(result.get(1).remainingAmount());
-        verify(expenses).sumByCategory(42L, LocalDate.of(2025, 12, 1), LocalDate.of(2026, 1, 1));
+        when(users.findById(42L)).thenReturn(java.util.Optional.of(user));
+        when(calculator.calculate(eq(42L), eq(java.time.YearMonth.of(2025, 12)), anyLong()))
+                .thenReturn(new com.example.expensetracker.dto.BudgetSummaryResponse("2025-12", List.of()));
+        assertEquals("2025-12", service.summary("2025-12").month());
+        verify(calculator).calculate(42L, java.time.YearMonth.of(2025, 12), 0L);
     }
 
     @Test
     void invalidMonthFailsBeforeAccessingData() {
         assertThrows(InvalidRequestException.class, () -> service.summary("2025-13"));
-        verifyNoInteractions(currentUser, budgets, expenses, categories);
+        verifyNoInteractions(currentUser, budgets, expenses, categories, users, calculator);
     }
 }

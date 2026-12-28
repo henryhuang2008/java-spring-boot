@@ -47,6 +47,8 @@ services:
       JWT_AUDIENCE: ${JWT_AUDIENCE:-expense-tracker-api}
       JWT_LIFETIME: ${JWT_LIFETIME:-15m}
       VIRTUAL_THREADS_ENABLED: ${VIRTUAL_THREADS_ENABLED:-false}
+      EXCHANGE_RATE_BASE_URL: ${EXCHANGE_RATE_BASE_URL:-https://api.frankfurter.dev/v1}
+      EXCHANGE_RATE_TIMEOUT: ${EXCHANGE_RATE_TIMEOUT:-3s}
       CACHE_ENABLED: ${CACHE_ENABLED:-false}
       CACHE_TTL: ${CACHE_TTL:-5m}
       REDIS_HOST: redis

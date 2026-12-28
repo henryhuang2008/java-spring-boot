@@ -60,6 +60,9 @@ springdoc:
   swagger-ui:
     enabled: ${app.api-docs.enabled:false}
 app:
+  exchange-rates:
+    base-url: ${EXCHANGE_RATE_BASE_URL:https://api.frankfurter.dev/v1}
+    timeout: ${EXCHANGE_RATE_TIMEOUT:3s}
   notifications:
     transport: ${NOTIFICATION_TRANSPORT:local}
     poll-delay: ${NOTIFICATION_POLL_DELAY:2s}

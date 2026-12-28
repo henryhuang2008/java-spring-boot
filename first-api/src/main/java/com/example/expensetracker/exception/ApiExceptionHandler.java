@@ -36,6 +36,11 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, exception.getMessage());
     }
 
+    @ExceptionHandler(ExchangeRateUnavailableException.class)
+    ProblemDetail exchangeRateUnavailable(ExchangeRateUnavailableException exception) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_GATEWAY, exception.getMessage());
+    }
+
     @ExceptionHandler(DataIntegrityViolationException.class)
     ProblemDetail constraintConflict() {
         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, "The operation conflicts with an existing record.");

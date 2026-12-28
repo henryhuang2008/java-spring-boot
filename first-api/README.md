@@ -66,6 +66,7 @@ Login returns a bearer access token and its expiry duration. Only the two authen
 | PUT | `/api/budgets/{month}/{categoryId}` |
 | GET | `/api/budgets/summary?month=YYYY-MM` |
 | GET | `/api/reports/expense-breakdown?month=YYYY-MM` |
+| GET | `/api/exchange-rates?base=USD&target=EUR` |
 | GET | `/api/notifications?page=0&size=20` |
 | PATCH | `/api/notifications/{id}/read` |
 
@@ -84,6 +85,10 @@ The monthly summary returns `month` and a `categories` array containing each own
 The budget summary cache is disabled by default. To enable it for a local run, start Redis with `docker compose --profile cache up -d redis`, set `CACHE_ENABLED=true` in `.env`, and restart the API. `REDIS_HOST` and `REDIS_PORT` select the Redis server, and `CACHE_TTL` defaults to `5m`. The API container uses the Compose service name `redis`. When Redis is temporarily unavailable, summary requests calculate from PostgreSQL. The cache stores a JSON summary under the authenticated user's ID, month, and database revision. Expense, category, and budget writes increment the owner's revision in the same transaction. Old entries expire after the TTL. Redis is optional for readiness because the API can calculate summaries from PostgreSQL.
 
 The expense breakdown report uses `JdbcClient` to return `month`, `total`, and a `categories` array with `categoryId`, `categoryName`, and `amount`. It includes categories with expenses during the month, ordered by category ID. An empty month returns a zero total and an empty array. The SQL uses the authenticated user's ID and the same month boundaries as the budget summary.
+
+### Currency exchange rates
+
+`GET /api/exchange-rates?base=USD&target=EUR` uses Spring `RestClient` to fetch the latest available rate from [Frankfurter](https://frankfurter.dev/) and returns `base`, `target`, `date`, and `rate`. This is a read-only learning example. It does not convert or change stored expense amounts, which remain in USD. An invalid currency pair returns `400`; an unavailable or malformed provider response returns `502`. The endpoint requires the usual bearer token. The service test uses a mock HTTP server and does not need internet access.
 
 ### Budget alerts
 
@@ -119,6 +124,8 @@ The default local profile enables documentation and binds to loopback. Compose e
 | `JWT_AUDIENCE` | Intended API audience, default `expense-tracker-api` |
 | `JWT_LIFETIME` | Access token lifetime, default `15m` (1 second to 1 hour) |
 | `API_PORT` | Local API port or host port in Compose, default `8080` |
+| `EXCHANGE_RATE_BASE_URL` | Frankfurter API base URL, default `https://api.frankfurter.dev/v1` |
+| `EXCHANGE_RATE_TIMEOUT` | Connect and read timeout for rate requests, default `3s` |
 | `VIRTUAL_THREADS_ENABLED` | Use Java 21 virtual threads for supported Spring Boot executors and Tomcat requests, default `false` |
 | `SPRING_PROFILES_ACTIVE` | Optional process environment override for the runtime profile |
 

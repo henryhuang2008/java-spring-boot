@@ -142,6 +142,8 @@ class SeckillOrderIT {
         mvc.perform(malformed).andExpect(status().isTooManyRequests())
                 .andExpect(result -> assertTrue(Integer.parseInt(
                         result.getResponse().getHeader("Retry-After")) >= 1));
+        Thread.sleep(5_100);
+        mvc.perform(malformed).andExpect(status().isBadRequest());
     }
 
     @Test

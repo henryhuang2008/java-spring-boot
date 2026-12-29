@@ -64,10 +64,10 @@ Depends on JWT authentication, order persistence, and Redis setup from the earli
 
 ## Stage 5 — Integration tests and load baseline
 
-- [ ] Run `./mvnw test` for JUnit Jupiter and Mockito unit tests covering order service rules, cache misses, and limiter behavior.
-- [ ] Run `./mvnw verify` for `@SpringBootTest` and `MockMvc` integration tests using Testcontainers for MySQL and Redis in the `test` profile. Cover authentication, buyer-scoped order history and its XML join, cache behavior, sale-window boundaries, rollback, and Redis outages.
-- [ ] In `SeckillConcurrencyIT`, start with 20 units and send 200 requests from distinct authenticated buyers using `Executors.newVirtualThreadPerTaskExecutor()`. Assert 20 `201` responses, exactly 20 persisted orders for the product, and zero remaining stock.
-- [ ] Run separate same-buyer scenarios to verify `409` within the quota and `429` with `Retry-After` after the quota is exhausted. Test a malformed authenticated request to confirm it consumes an attempt and verify that the next fixed window resets the quota.
-- [ ] Run the local smoke flow using `docker compose up -d mysql redis` and `./mvnw spring-boot:run`, or `.\mvnw.cmd spring-boot:run` in PowerShell. Verify the full container stack with `docker compose up --build -d --wait`.
-- [ ] Run a separate k6 or JMeter exercise with 1,000 requests against 50 units and enough distinct authenticated buyers to contend for stock. Record throughput, p95 and p99 latency, response counts by status, and final order and stock counts.
-- [ ] **Completion check:** `./mvnw verify` passes the inventory and order correctness checks. The load run produces a performance baseline with the test environment and fixture counts recorded.
+- [x] Run `./mvnw test` for JUnit Jupiter and Mockito unit tests covering order service rules, cache misses, and limiter behavior.
+- [x] Run `./mvnw verify` for `@SpringBootTest` and `MockMvc` integration tests using Testcontainers for MySQL and Redis in the `test` profile. Cover authentication, buyer-scoped order history and its XML join, cache behavior, sale-window boundaries, rollback, and Redis outages.
+- [x] In `SeckillConcurrencyIT`, start with 20 units and send 200 requests from distinct authenticated buyers using `Executors.newVirtualThreadPerTaskExecutor()`. Assert 20 `201` responses, exactly 20 persisted orders for the product, and zero remaining stock.
+- [x] Run separate same-buyer scenarios to verify `409` within the quota and `429` with `Retry-After` after the quota is exhausted. Test a malformed authenticated request to confirm it consumes an attempt and verify that the next fixed window resets the quota.
+- [x] Run the local smoke flow using `docker compose up -d mysql redis` and `./mvnw spring-boot:run`, or `.\mvnw.cmd spring-boot:run` in PowerShell. Verify the full container stack with `docker compose up --build -d --wait`.
+- [x] Run a separate k6 or JMeter exercise with 1,000 requests against 50 units and enough distinct authenticated buyers to contend for stock. Record throughput, p95 and p99 latency, response counts by status, and final order and stock counts.
+- [x] **Completion check:** `./mvnw verify` passes the inventory and order correctness checks. The load run produces a performance baseline with the test environment and fixture counts recorded.

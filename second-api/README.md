@@ -10,7 +10,7 @@ From the project root, run `docker compose up -d mysql redis`, then `.\mvnw.cmd 
 
 Fixture queries live in `src/main/resources/sql/fixtures/`. The reusable `SqlResourceLoader` reads files under `src/main/resources/sql/`, and `FixtureConfig` runs the fixture queries with prepared parameters when the `local` or `test` profile starts. Schema migrations live in `src/main/resources/db/migration/`.
 
-`POST /api/auth/login` accepts `{"username":"demo","password":"flashdeal-demo"}` and returns a bearer token. `GET /api/products` is public. `GET /api/orders/me` requires the bearer token and returns only that buyer's orders. Both list endpoints accept one-based `page` and `size` parameters. Product detail caching and order placement are planned for later stages. Swagger UI is available under `/swagger-ui.html` in local and test profiles.
+`POST /api/auth/login` accepts `{"username":"demo","password":"flashdeal-demo"}` and returns a bearer token. `GET /api/products` and `GET /api/products/{id}` are public. Product detail uses the Bloom filter and Redis cache. `GET /api/orders/me` requires the bearer token and returns only that buyer's orders. Both list endpoints accept one-based `page` and `size` parameters. Order placement is planned for a later stage. Swagger UI is available under `/swagger-ui.html` in local and test profiles.
 
 Run `.\mvnw.cmd test-compile`, `.\mvnw.cmd test`, and `.\mvnw.cmd verify` on Windows. The full stack uses `docker compose up --build -d --wait`. The API container uses the production profile and the `mysql` and `redis` service names.
 

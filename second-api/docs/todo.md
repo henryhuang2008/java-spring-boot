@@ -35,12 +35,12 @@ Depends on the migrated schema and authenticated buyer identity from Stage 1.
 
 Depends on the Redis connection and product data access from Stages 1 and 2.
 
-- [ ] Populate Redisson's `RBloomFilter` at `flashdeal:bloom:product:ids` from the fixed catalog. Wait for population to complete before rejecting a request based on a negative result.
-- [ ] Implement `GET /api/products/{id}`. Reject Bloom-negative IDs with `404` before querying MySQL. Use `StringRedisTemplate` to read `flashdeal:cache:product:{id}` and return `404` for the cached `NULL` sentinel.
-- [ ] On a cache miss, acquire `flashdeal:lock:product:{id}` and recheck the cache before querying MySQL. Release the lock after the rebuild path finishes.
-- [ ] Cache absent products as `NULL` for two minutes. Cache product responses as JSON using Jackson and `JavaTimeModule`, with a randomized TTL of 30–44 minutes for positive entries.
-- [ ] Return `503` for product detail when Redis is unavailable. Keep the paginated product list on its direct MySQL read path.
-- [ ] **Completion check:** Verify zero MySQL calls on Bloom negatives, one lookup on a miss that passes the Bloom check followed by cached `404`s, and one rebuild for concurrent misses on a hot product. Verify the TTLs and outage behavior.
+- [x] Populate Redisson's `RBloomFilter` at `flashdeal:bloom:product:ids` from the fixed catalog. Wait for population to complete before rejecting a request based on a negative result.
+- [x] Implement `GET /api/products/{id}`. Reject Bloom-negative IDs with `404` before querying MySQL. Use `StringRedisTemplate` to read `flashdeal:cache:product:{id}` and return `404` for the cached `NULL` sentinel.
+- [x] On a cache miss, acquire `flashdeal:lock:product:{id}` and recheck the cache before querying MySQL. Release the lock after the rebuild path finishes.
+- [x] Cache absent products as `NULL` for two minutes. Cache product responses as JSON using Jackson and `JavaTimeModule`, with a randomized TTL of 30–44 minutes for positive entries.
+- [x] Return `503` for product detail when Redis is unavailable. Keep the paginated product list on its direct MySQL read path.
+- [x] **Completion check:** Verify zero MySQL calls on Bloom negatives, one lookup on a miss that passes the Bloom check followed by cached `404`s, and one rebuild for concurrent misses on a hot product. Verify the TTLs and outage behavior.
 
 ## Stage 4 — Rate limiting, locking, and order transactions
 

@@ -4,33 +4,51 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.clearInvocations;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.math.BigDecimal;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.MethodOrderer;
+import org.junit.jupiter.api.Order;
+import org.junit.jupiter.api.TestMethodOrder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.MySQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.DockerImageName;
+import org.redisson.api.RedissonClient;
+import com.flashdeal.mapper.ProductMapper;
 
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 @Testcontainers
+@TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class OrderHistoryIT {
     @Container
     @ServiceConnection
@@ -52,8 +70,67 @@ class OrderHistoryIT {
     @Autowired JdbcTemplate jdbc;
     @Autowired PasswordEncoder passwords;
     @Autowired ObjectMapper json;
+    @Autowired StringRedisTemplate cache;
+    @Autowired RedissonClient redisson;
+    @MockitoSpyBean ProductMapper products;
 
     @Test
+    @Order(2)
+    void productDetailUsesBloomFilterAndCache() throws Exception {
+        long productId = jdbc.queryForObject("SELECT id FROM t_product WHERE name = ?", Long.class,
+                "Test Flash Sale");
+        var filter = redisson.<Long>getBloomFilter("flashdeal:bloom:product:ids");
+
+        long rejectedId = Long.MAX_VALUE;
+        assertFalse(filter.contains(rejectedId));
+        clearInvocations(products);
+        mvc.perform(get("/api/products/{id}", rejectedId)).andExpect(status().isNotFound());
+        verify(products, never()).selectById(rejectedId);
+
+        long missingId = Long.MAX_VALUE - 1;
+        filter.add(missingId);
+        String missingKey = "flashdeal:cache:product:" + missingId;
+        cache.delete(missingKey);
+        clearInvocations(products);
+        mvc.perform(get("/api/products/{id}", missingId)).andExpect(status().isNotFound());
+        mvc.perform(get("/api/products/{id}", missingId)).andExpect(status().isNotFound());
+        verify(products, times(1)).selectById(missingId);
+        assertEquals("NULL", cache.opsForValue().get(missingKey));
+        long missingTtl = cache.getExpire(missingKey, TimeUnit.SECONDS);
+        assertTrue(missingTtl > 0 && missingTtl <= 120);
+
+        String productKey = "flashdeal:cache:product:" + productId;
+        cache.delete(productKey);
+        clearInvocations(products);
+        try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
+            var requests = IntStream.range(0, 8).mapToObj(index -> executor.submit(() ->
+                    mvc.perform(get("/api/products/{id}", productId))
+                            .andExpect(status().isOk())
+                            .andExpect(jsonPath("$.stock").doesNotExist())))
+                    .toList();
+            for (var request : requests) {
+                request.get();
+            }
+        }
+        verify(products, times(1)).selectById(productId);
+        long productTtl = cache.getExpire(productKey, TimeUnit.SECONDS);
+        assertTrue(productTtl > 0 && productTtl <= 44 * 60);
+        assertTrue(productTtl >= 29 * 60);
+    }
+
+    @Test
+    @Order(3)
+    void productDetailReturnsServiceUnavailableDuringRedisOutage() throws Exception {
+        long productId = jdbc.queryForObject("SELECT id FROM t_product WHERE name = ?", Long.class,
+                "Test Flash Sale");
+        redis.stop();
+
+        mvc.perform(get("/api/products/{id}", productId)).andExpect(status().isServiceUnavailable());
+        mvc.perform(get("/api/products")).andExpect(status().isOk());
+    }
+
+    @Test
+    @Order(1)
     void productPagesAndOrderHistoryUseTheAuthenticatedBuyer() throws Exception {
         long firstBuyer = jdbc.queryForObject("SELECT id FROM t_user WHERE username = ?", Long.class, "testbuyer");
         jdbc.update("INSERT INTO t_user (username, email, password_hash) VALUES (?, ?, ?)",

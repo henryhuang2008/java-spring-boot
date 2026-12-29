@@ -9,6 +9,7 @@ import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
+import org.springframework.core.annotation.Order;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
@@ -22,6 +23,7 @@ public class FixtureConfig {
 
     @Bean
     @Profile("local")
+    @Order(0)
     ApplicationRunner localFixtures(JdbcTemplate jdbc, PasswordEncoder passwords) {
         return fixtures(jdbc, passwords, "demo", "demo@example.invalid",
                 "Demo Flash Sale");
@@ -29,6 +31,7 @@ public class FixtureConfig {
 
     @Bean
     @Profile("test")
+    @Order(0)
     ApplicationRunner testFixtures(JdbcTemplate jdbc, PasswordEncoder passwords) {
         return fixtures(jdbc, passwords, "testbuyer", "testbuyer@example.invalid",
                 "Test Flash Sale");

@@ -7,6 +7,10 @@ spring:
     username: ${DB_USER:orders}
     password: ${DB_PASSWORD:orders}
   kafka:
+    listener:
+      ack-mode: manual_immediate
+      async-acks: false
+      poll-timeout: 100ms
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
     producer:
       acks: all
@@ -20,10 +24,18 @@ spring:
       group-id: order-intake
       enable-auto-commit: false
       max-poll-records: 20
+      auto-offset-reset: earliest
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
       properties:
         max.poll.interval.ms: 300000
+        spring.json.trusted.packages: com.example.orderintake
+        spring.json.value.default.type: com.example.orderintake.OrderSubmission
   flyway:
     enabled: true
 orders:
+  capacity:
+    fleet-tps: ${ORDERS_FLEET_TPS:50}
+    fleet-connections: ${ORDERS_FLEET_CONNECTIONS:10}
+    max-replicas: ${ORDERS_MAX_REPLICAS:1}
   producer:
     confirmation-timeout: 12s

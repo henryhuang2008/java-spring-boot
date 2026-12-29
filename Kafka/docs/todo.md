@@ -7,7 +7,7 @@ Use the [implementation plan](plan.md) for the agreed behavior and the [glossary
 ### Build and provision
 
 - [x] Pin Java 21 and a Spring Boot 3 release at 3.2 or later. Add Spring Kafka, Resilience4j, JDBC, and PostgreSQL dependencies and configure the Java 21 toolchain in CI.
-- [ ] Enable `spring.threads.virtual.enabled=true`. Verify `Thread.currentThread().isVirtual()` inside the primary listener and repeat for retry listeners when they are added.
+- [x] Enable `spring.threads.virtual.enabled=true`. Verify `Thread.currentThread().isVirtual()` inside the primary listener and repeat for retry listeners when they are added. The primary listener reported `true`. The retry listener check belongs to Phase 3.
 - [x] Start Kafka and PostgreSQL for local development and integration tests. Create the Order schema with a unique `orderId` and document how to apply its migration.
 - [x] Define `orders-topic`, the explicitly named retry topics, and `orders-topic-dlt`. Align partition counts for partition-preserving forwards. Configure production replication factor `3`, `min.insync.replicas=2`, and `acks=all` for ingestion, retry, DLT publication, and replay.
 - [x] Define the immutable Order Submission payload, retry headers, and DLT metadata. Include the client-supplied `orderId`, the original Kafka coordinates, and the timestamps needed for recovery and diagnosis.
@@ -21,6 +21,8 @@ Use the [implementation plan](plan.md) for the agreed behavior and the [glossary
 **Exit criteria.** The service builds on Java 21, the producer and listeners connect, and acceptance follows confirmed Kafka publication. [Acceptance ADR](adr/0001-accept-order-submissions-asynchronously.md)
 
 ## Phase 2 · Consumer processing and rate limiting
+
+The primary listener, PostgreSQL order write, local write and connection budgets, and capacity deferral are implemented. Local checks confirmed one row after duplicate delivery, six burst records drained at one attempted write per second, virtual-thread execution, and offset advancement after a committed write. The full Phase 2 exit criteria remain open.
 
 ### Implement transactional order handling
 

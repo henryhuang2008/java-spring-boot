@@ -19,4 +19,4 @@ Build a small Java 21 and Maven project that demonstrates Spring's `@Scheduled` 
 - Activate both scheduling profiles and confirm startup fails with the expected message.
 - Start XXL-JOB Admin and MySQL with Docker Compose, then start the app with the XXL-JOB profile. Trigger the job manually from the Admin UI and let it run once on a cron schedule. For each trigger, confirm a matching execution in the application logs and a successful result in Admin.
 
-Review decisions are recorded. Implementation is on hold.
+Implementation and verification are recorded in [todo.md](todo.md).

@@ -1,0 +1,14 @@
+spring:
+  application:
+    name: scheduling-demo
+  main:
+    keep-alive: true
+demo:
+  spring:
+    fixed-delay: ${DEMO_FIXED_DELAY:10s}
+  xxl-job:
+    admin-address: ${XXL_JOB_ADMIN_ADDRESS:http://127.0.0.1:18080/xxl-job-admin}
+    app-name: scheduling-demo
+    access-token: ${XXL_JOB_ACCESS_TOKEN:scheduling-demo-local-token}
+    executor-address: ${XXL_JOB_EXECUTOR_ADDRESS:http://host.docker.internal:${XXL_JOB_EXECUTOR_PORT:19999}/}
+    executor-port: ${XXL_JOB_EXECUTOR_PORT:19999}

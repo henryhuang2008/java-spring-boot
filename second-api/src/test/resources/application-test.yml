@@ -1,0 +1,8 @@
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+app:
+  jwt:
+    secret: dGVzdC1vbmx5LWZsYXNoZGVhbC1qd3Qtc2lnbmluZy1rZXktMzItYnl0ZXM=

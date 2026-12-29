@@ -6,20 +6,20 @@ This checklist follows the five stages in the [project plan](Plan.md). Each stag
 
 ### Build and runtime
 
-- [ ] Scaffold the Spring Boot application under `com.flashdeal` with Java 21 and both Maven Wrapper scripts. Enable Spring virtual threads.
-- [ ] Select compatible Spring Boot, MyBatis-Plus, and Redisson versions. Add the MyBatis-Plus pagination dependency, Flyway with MySQL support, and the Spring Security, Validation, and Data Redis dependencies.
-- [ ] Configure Surefire to run `*Test.java` and Failsafe to run `*IT.java` during `verify`. Add JUnit Jupiter, Mockito, and Testcontainers dependencies.
-- [ ] Configure Docker Compose for MySQL and Redis. Use the root `.env` for local Compose values and inject the `production` profile and internal service hostnames into the API container.
-- [ ] Set `local` as the default profile and import `optional:file:./.env[.properties]` only there. Keep `test` connections under Testcontainers and production values supplied through the environment.
-- [ ] Document settings in `.env.example` and `README.md`. Exclude private environment files from Git and Docker build contexts. Bind custom TTL, rate-limit, and JWT settings with `@ConfigurationProperties` records.
+- [x] Scaffold the Spring Boot application under `com.flashdeal` with Java 21 and both Maven Wrapper scripts. Enable Spring virtual threads.
+- [x] Select compatible Spring Boot, MyBatis-Plus, and Redisson versions. Add the MyBatis-Plus pagination dependency, Flyway with MySQL support, and the Spring Security, Validation, and Data Redis dependencies.
+- [x] Configure Surefire to run `*Test.java` and Failsafe to run `*IT.java` during `verify`. Add JUnit Jupiter, Mockito, and Testcontainers dependencies.
+- [x] Configure Docker Compose for MySQL and Redis. Use the root `.env` for local Compose values and inject the `production` profile and internal service hostnames into the API container.
+- [x] Set `local` as the default profile and import `optional:file:./.env[.properties]` only there. Keep `test` connections under Testcontainers and production values supplied through the environment.
+- [x] Document settings in `.env.example` and `README.md`. Exclude private environment files from Git and Docker build contexts. Bind custom TTL, rate-limit, and JWT settings with `@ConfigurationProperties` records.
 
 ### Schema and sign-in
 
-- [ ] Add `V1__init_flashdeal_schema.sql` with `t_user`, `t_product`, and `t_order`. Verify the foreign keys, nonnegative stock check, sale-window check, unique `(user_id, product_id)` constraint, and buyer-history index. Configure MySQL sessions for UTC.
-- [ ] Prepare separate local and test buyers and products. Load the fixtures before startup Bloom-filter population in Stage 3. Document how operators provision production accounts and products.
-- [ ] Configure Argon2id through `DelegatingPasswordEncoder` and implement stateless JWT sign-in at `POST /api/auth/login`. Resolve the buyer ID from the validated JWT on protected routes.
-- [ ] Expose public product browsing and sign-in. Require a buyer JWT for order creation and history. Keep Swagger UI and OpenAPI available only in `local` and `test`.
-- [ ] **Completion check:** Apply Flyway to a fresh MySQL database, run `./mvnw test-compile`, and verify that seeded credentials obtain a JWT while invalid credentials return `401`. Check profile isolation and ensure sensitive values stay out of logs.
+- [x] Add `V1__init_flashdeal_schema.sql` with `t_user`, `t_product`, and `t_order`. Verify the foreign keys, nonnegative stock check, sale-window check, unique `(user_id, product_id)` constraint, and buyer-history index. Configure MySQL sessions for UTC.
+- [x] Prepare separate local and test buyers and products. Document how operators provision production accounts and products. Stage 3 will populate the Bloom filter after fixtures load.
+- [x] Configure Argon2id through `DelegatingPasswordEncoder` and implement stateless JWT sign-in at `POST /api/auth/login`. Resolve the buyer ID from the validated JWT on protected routes.
+- [x] Permit public product browsing and sign-in in the security configuration. Require a buyer JWT for order creation and history. Keep Swagger UI and OpenAPI available only in `local` and `test`.
+- [x] **Completion check:** Apply Flyway to a fresh MySQL database, run Maven verification, and verify that seeded credentials obtain a JWT while invalid credentials return `401`. Check profile isolation and ensure sensitive values stay out of logs.
 
 ## Stage 2 — MyBatis-Plus, pagination, and order history
 

@@ -1,0 +1,15 @@
+# FlashDeal
+
+Java 21 and Spring Boot 3 flash-sale API. The [plan](docs/Plan.md) and [Stage 1 checklist](docs/todo.md) describe the remaining stages.
+
+## Local setup
+
+Copy `.env.example` to `.env` and set `DB_PASSWORD`, `MYSQL_ROOT_PASSWORD`, `REDIS_PASSWORD`, and `JWT_SECRET`. Use unquoted `KEY=value` lines. `JWT_SECRET` must be base64 for at least 32 random bytes. For example, generate it in PowerShell with `[Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))`.
+
+From the project root, run `docker compose up -d mysql redis`, then `.\mvnw.cmd spring-boot:run` on Windows or `./mvnw spring-boot:run` elsewhere. Flyway creates the schema. The local profile seeds a demo buyer with username `demo` and password `flashdeal-demo`, plus one product. Fixtures run in the test profile as well. Provision production users and products before starting that profile. Hash provisioned passwords with the application's Argon2id encoder.
+
+`POST /api/auth/login` accepts `{"username":"demo","password":"flashdeal-demo"}` and returns a bearer token. The public product and protected order endpoints are planned for later stages. Swagger UI is available under `/swagger-ui.html` in local and test profiles.
+
+Run `.\mvnw.cmd test-compile`, `.\mvnw.cmd test`, and `.\mvnw.cmd verify` on Windows. The full stack uses `docker compose up --build -d --wait`. The API container uses the production profile and the `mysql` and `redis` service names.
+
+The root `.env` supplies local and Compose settings. Database and Redis host, port, and credentials, API port, JWT settings, rate-limit settings, and cache TTL settings are listed in `.env.example`. The production profile gets these through its environment. MySQL connections use UTC. Private environment files are excluded from Git and the Docker build context.

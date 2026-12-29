@@ -1,5 +1,6 @@
 package com.flashdeal.config;
 
+import com.flashdeal.sql.SqlResourceLoader;
 import java.math.BigDecimal;
 import java.sql.Timestamp;
 import java.time.Instant;
@@ -13,6 +14,12 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 
 @Configuration
 public class FixtureConfig {
+    private final SqlResourceLoader sql;
+
+    public FixtureConfig(SqlResourceLoader sql) {
+        this.sql = sql;
+    }
+
     @Bean
     @Profile("local")
     ApplicationRunner localFixtures(JdbcTemplate jdbc, PasswordEncoder passwords) {
@@ -30,17 +37,15 @@ public class FixtureConfig {
     private ApplicationRunner fixtures(JdbcTemplate jdbc, PasswordEncoder passwords,
                                        String username, String email, String productName) {
         return args -> {
-            Integer buyers = jdbc.queryForObject("SELECT COUNT(*) FROM t_user WHERE username = ?",
-                    Integer.class, username);
+            Integer buyers = jdbc.queryForObject(sql.load("fixtures/count-user.sql"), Integer.class, username);
             if (buyers == 0) {
-                jdbc.update("INSERT INTO t_user (username, email, password_hash) VALUES (?, ?, ?)",
+                jdbc.update(sql.load("fixtures/insert-user.sql"),
                         username, email, passwords.encode("flashdeal-demo"));
             }
-            Integer products = jdbc.queryForObject("SELECT COUNT(*) FROM t_product WHERE name = ?",
-                    Integer.class, productName);
+            Integer products = jdbc.queryForObject(sql.load("fixtures/count-product.sql"), Integer.class, productName);
             if (products == 0) {
                 Instant now = Instant.now();
-                jdbc.update("INSERT INTO t_product (name, description, original_price, flash_price, stock, start_time, end_time) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                jdbc.update(sql.load("fixtures/insert-product.sql"),
                         productName, "Profile fixture", new BigDecimal("29.99"),
                         new BigDecimal("19.99"), 20,
                         Timestamp.from(now.minus(1, ChronoUnit.HOURS)),
@@ -48,4 +53,5 @@ public class FixtureConfig {
             }
         };
     }
+
 }

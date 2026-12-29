@@ -8,6 +8,8 @@ Copy `.env.example` to `.env` and set `DB_PASSWORD`, `MYSQL_ROOT_PASSWORD`, `RED
 
 From the project root, run `docker compose up -d mysql redis`, then `.\mvnw.cmd spring-boot:run` on Windows or `./mvnw spring-boot:run` elsewhere. Flyway creates the schema. The local profile seeds a demo buyer with username `demo` and password `flashdeal-demo`, plus one product. Fixtures run in the test profile as well. Provision production users and products before starting that profile. Hash provisioned passwords with the application's Argon2id encoder.
 
+Fixture queries live in `src/main/resources/sql/fixtures/`. The reusable `SqlResourceLoader` reads files under `src/main/resources/sql/`, and `FixtureConfig` runs the fixture queries with prepared parameters when the `local` or `test` profile starts. Schema migrations live in `src/main/resources/db/migration/`.
+
 `POST /api/auth/login` accepts `{"username":"demo","password":"flashdeal-demo"}` and returns a bearer token. The public product and protected order endpoints are planned for later stages. Swagger UI is available under `/swagger-ui.html` in local and test profiles.
 
 Run `.\mvnw.cmd test-compile`, `.\mvnw.cmd test`, and `.\mvnw.cmd verify` on Windows. The full stack uses `docker compose up --build -d --wait`. The API container uses the production profile and the `mysql` and `redis` service names.

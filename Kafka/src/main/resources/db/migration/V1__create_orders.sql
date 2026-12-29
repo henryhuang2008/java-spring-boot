@@ -1,0 +1,5 @@
+CREATE TABLE orders (
+    order_id UUID PRIMARY KEY,
+    payload JSONB NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);

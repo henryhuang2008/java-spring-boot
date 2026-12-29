@@ -6,17 +6,17 @@ Use the [implementation plan](plan.md) for the agreed behavior and the [glossary
 
 ### Build and provision
 
-- [ ] Pin Java 21 and a Spring Boot 3 release at 3.2 or later. Add Spring Kafka, Resilience4j, JDBC, and PostgreSQL dependencies and configure the Java 21 toolchain in CI.
+- [x] Pin Java 21 and a Spring Boot 3 release at 3.2 or later. Add Spring Kafka, Resilience4j, JDBC, and PostgreSQL dependencies and configure the Java 21 toolchain in CI.
 - [ ] Enable `spring.threads.virtual.enabled=true`. Verify `Thread.currentThread().isVirtual()` inside the primary listener and repeat for retry listeners when they are added.
-- [ ] Start Kafka and PostgreSQL for local development and integration tests. Create the Order schema with a unique `orderId` and document how to apply its migration.
-- [ ] Define `orders-topic`, the explicitly named retry topics, and `orders-topic-dlt`. Align partition counts for partition-preserving forwards. Configure production replication factor `3`, `min.insync.replicas=2`, and `acks=all` for ingestion, retry, DLT publication, and replay.
-- [ ] Define the immutable Order Submission payload, retry headers, and DLT metadata. Include the client-supplied `orderId`, the original Kafka coordinates, and the timestamps needed for recovery and diagnosis.
+- [x] Start Kafka and PostgreSQL for local development and integration tests. Create the Order schema with a unique `orderId` and document how to apply its migration.
+- [x] Define `orders-topic`, the explicitly named retry topics, and `orders-topic-dlt`. Align partition counts for partition-preserving forwards. Configure production replication factor `3`, `min.insync.replicas=2`, and `acks=all` for ingestion, retry, DLT publication, and replay.
+- [x] Define the immutable Order Submission payload, retry headers, and DLT metadata. Include the client-supplied `orderId`, the original Kafka coordinates, and the timestamps needed for recovery and diagnosis.
 
 ### Implement and verify acceptance
 
-- [ ] Validate incoming order IDs and payloads and publish using `orderId` as the Kafka key. Wait for the send result before returning `202 Accepted`.
-- [ ] Specify retryable HTTP responses for unconfirmed publication and closed admission. Document that clients reuse the same `orderId` and payload after an uncertain outcome.
-- [ ] Test successful publication, validation failure, send failure, and timeout with an uncertain publish result. In a production-like Kafka environment, verify acceptance with one broker down and retryable intake errors when the required in-sync replica count is unavailable.
+- [x] Validate incoming order IDs and payloads and publish using `orderId` as the Kafka key. Wait for the send result before returning `202 Accepted`.
+- [ ] Specify retryable HTTP responses for unconfirmed publication and closed admission. Document that clients reuse the same `orderId` and payload after an uncertain outcome. Publication failure handling is implemented. Admission control is Phase 4 work.
+- [ ] Test successful publication, validation failure, send failure, and timeout with an uncertain publish result. In a production-like Kafka environment, verify acceptance with one broker down and retryable intake errors when the required in-sync replica count is unavailable. Local success, validation, and broker-down response checks passed. The three-broker check remains.
 
 **Exit criteria.** The service builds on Java 21, the producer and listeners connect, and acceptance follows confirmed Kafka publication. [Acceptance ADR](adr/0001-accept-order-submissions-asynchronously.md)
 

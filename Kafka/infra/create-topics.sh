@@ -2,7 +2,7 @@
 set -euo pipefail
 
 bootstrap_server="${BOOTSTRAP_SERVER:?BOOTSTRAP_SERVER is required}"
-partitions="${PARTITIONS:-3}"
+partitions="${PARTITIONS:-4}"
 replication_factor="${REPLICATION_FACTOR:-3}"
 min_in_sync_replicas="${MIN_IN_SYNC_REPLICAS:-2}"
 

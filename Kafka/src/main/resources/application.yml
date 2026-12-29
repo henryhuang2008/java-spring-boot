@@ -10,7 +10,7 @@ spring:
     listener:
       ack-mode: manual_immediate
       async-acks: false
-      poll-timeout: 100ms
+      poll-timeout: 20ms
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
     producer:
       acks: all
@@ -33,9 +33,13 @@ spring:
   flyway:
     enabled: true
 orders:
+  admission:
+    open: ${ORDERS_ADMISSION_OPEN:true}
   capacity:
     fleet-tps: ${ORDERS_FLEET_TPS:50}
     fleet-connections: ${ORDERS_FLEET_CONNECTIONS:10}
-    max-replicas: ${ORDERS_MAX_REPLICAS:1}
+    max-replicas: ${ORDERS_MAX_REPLICAS:2}
   producer:
     confirmation-timeout: 12s
+  retry:
+    window: ${ORDERS_RETRY_WINDOW:1h}

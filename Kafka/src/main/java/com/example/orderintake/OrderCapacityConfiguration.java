@@ -28,8 +28,8 @@ public class OrderCapacityConfiguration {
     @Bean
     public RateLimiter orderWriteRateLimiter() {
         RateLimiterConfig config = RateLimiterConfig.custom()
-                .limitForPeriod(localWriteLimit)
-                .limitRefreshPeriod(Duration.ofSeconds(1))
+                .limitForPeriod(1)
+                .limitRefreshPeriod(Duration.ofNanos(Math.ceilDiv(1_000_000_000L, localWriteLimit)))
                 .timeoutDuration(Duration.ZERO)
                 .build();
         return RateLimiter.of("order-writes", config);
@@ -41,6 +41,7 @@ public class OrderCapacityConfiguration {
                 .type(HikariDataSource.class)
                 .build();
         dataSource.setMaximumPoolSize(localConnectionLimit);
+        dataSource.setConnectionTimeout(Duration.ofSeconds(5).toMillis());
         return dataSource;
     }
 }

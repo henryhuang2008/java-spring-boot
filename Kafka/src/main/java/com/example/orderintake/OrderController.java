@@ -17,14 +17,19 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/orders")
 public class OrderController {
     private final OrderPublisher publisher;
+    private final OrderAdmission admission;
 
-    public OrderController(OrderPublisher publisher) {
+    public OrderController(OrderPublisher publisher, OrderAdmission admission) {
         this.publisher = publisher;
+        this.admission = admission;
     }
 
     @PostMapping
     public ResponseEntity<?> submit(@Valid @RequestBody OrderSubmission submission)
             throws ExecutionException, TimeoutException {
+        if (!admission.isOpen()) {
+            return retryableError("Order admission is closed. Retry with the same orderId and payload.");
+        }
         try {
             publisher.publish(submission);
         } catch (InterruptedException exception) {
@@ -40,8 +45,12 @@ public class OrderController {
     }
 
     private ResponseEntity<Map<String, String>> unavailable() {
+        return retryableError("Kafka publication was not confirmed. Retry with the same orderId and payload.");
+    }
+
+    private ResponseEntity<Map<String, String>> retryableError(String message) {
         return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
                 .header("Retry-After", "1")
-                .body(Map.of("error", "Kafka publication was not confirmed. Retry with the same orderId and payload."));
+                .body(Map.of("error", message));
     }
 }

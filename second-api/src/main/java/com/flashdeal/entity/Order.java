@@ -16,6 +16,16 @@ public class Order {
     private BigDecimal orderAmount;
     private LocalDateTime createdAt;
 
+    public Order() {
+    }
+
+    public Order(String orderNo, Long userId, Long productId, BigDecimal orderAmount) {
+        this.orderNo = orderNo;
+        this.userId = userId;
+        this.productId = productId;
+        this.orderAmount = orderAmount;
+    }
+
     public Long getId() { return id; }
     public String getOrderNo() { return orderNo; }
     public Long getUserId() { return userId; }

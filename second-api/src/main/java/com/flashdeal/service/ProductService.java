@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.flashdeal.dto.PageResponse;
 import com.flashdeal.dto.ProductResponse;
 import com.flashdeal.config.CacheProperties;
+import com.flashdeal.config.ProductBloomIndex;
 import com.flashdeal.entity.Product;
 import com.flashdeal.exception.CacheUnavailableException;
 import com.flashdeal.exception.ResourceNotFoundException;

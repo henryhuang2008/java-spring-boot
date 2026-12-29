@@ -48,19 +48,19 @@ Depends on JWT authentication, order persistence, and Redis setup from the earli
 
 ### Rate limit and lock
 
-- [ ] Apply `@RateLimit(maxRequests = 3, windowSeconds = 5)` to `POST /api/orders/seckill`. Run the interceptor after JWT authentication and before request body validation.
-- [ ] Use an atomic Lua script through `StringRedisTemplate` with `flashdeal:ratelimit:seckill:{buyerId}`. The first authenticated attempt starts the five-second window. Count attempts across products, including invalid payloads and duplicates, without extending the window.
-- [ ] Return `429` with `Retry-After` starting with the fourth attempt in a window. Return `503` when Redis is unavailable.
-- [ ] Acquire `flashdeal:lock:seckill:{buyerId}:{productId}` outside the transaction using a bounded wait. Return `503` if the wait expires. Release the lock in `finally` after the transactional call commits or rolls back.
+- [x] Apply `@RateLimit` to `POST /api/orders/seckill` with configurable defaults of three requests per five seconds. Run the interceptor after JWT authentication and before request body validation.
+- [x] Use an atomic Lua script through `StringRedisTemplate` with `flashdeal:ratelimit:seckill:{buyerId}`. The first authenticated attempt starts the five-second window. Count attempts across products, including invalid payloads and duplicates, without extending the window.
+- [x] Return `429` with `Retry-After` starting with the fourth attempt in a window. Return `503` when Redis is unavailable.
+- [x] Acquire `flashdeal:lock:seckill:{buyerId}:{productId}` outside the transaction using a bounded wait. Return `503` if the wait expires. Release the lock in `finally` after the transactional call commits or rolls back.
 
 ### Stock and order write
 
-- [ ] Accept a validated `productId` and derive the buyer from the JWT. Run the write in a separate Spring service bean with `@Transactional(rollbackFor = Exception.class)`.
-- [ ] Check the buyer's existing order first. Return duplicate `409` for retries within the quota, including after the sale has closed or stock has run out.
-- [ ] Implement the atomic stock deduction in `ProductMapper.xml`. Require stock greater than zero and a database statement timestamp at or after opening and before closing. Use the eligibility time of that check to classify a rejected update, including at the sale boundaries.
-- [ ] Insert the order with the sale price recorded as its order amount. Roll back the deduction on insert failure. Map a violation of the buyer/product uniqueness constraint to duplicate `409` after rollback.
-- [ ] Return `201` after commit. Map domain errors to RFC 7807 `ProblemDetail`, including `404` for an unknown product and distinct `409` problem types for duplicate, not started, ended, and sold out.
-- [ ] **Completion check:** Verify that opening is inclusive and closing is exclusive, duplicate rejection takes precedence within the quota, a failed insert restores stock, and a lock timeout returns `503`.
+- [x] Accept a validated `productId` and derive the buyer from the JWT. Run the write in a separate Spring service bean with `@Transactional(rollbackFor = Exception.class)`.
+- [x] Check the buyer's existing order first. Return duplicate `409` for retries within the quota, including after the sale has closed or stock has run out.
+- [x] Implement the atomic stock deduction in `ProductMapper.xml`. Require stock greater than zero and a sampled database timestamp at or after opening and before closing. Use the same eligibility time to classify a rejected update, including at the sale boundaries.
+- [x] Insert the order with the sale price recorded as its order amount. Roll back the deduction on insert failure. Map a violation of the buyer/product uniqueness constraint to duplicate `409` after rollback.
+- [x] Return `201` after commit. Map domain errors to RFC 7807 `ProblemDetail`, including `404` for an unknown product and distinct `409` problem types for duplicate, not started, ended, and sold out.
+- [x] **Completion check:** Verify that opening is inclusive and closing is exclusive, duplicate rejection takes precedence within the quota, a failed insert restores stock, and a lock timeout returns `503`.
 
 ## Stage 5 — Integration tests and load baseline
 

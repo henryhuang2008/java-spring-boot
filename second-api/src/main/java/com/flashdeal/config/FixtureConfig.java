@@ -2,9 +2,6 @@ package com.flashdeal.config;
 
 import com.flashdeal.sql.SqlResourceLoader;
 import java.math.BigDecimal;
-import java.sql.Timestamp;
-import java.time.Instant;
-import java.time.temporal.ChronoUnit;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -47,12 +44,9 @@ public class FixtureConfig {
             }
             Integer products = jdbc.queryForObject(sql.load("fixtures/count-product.sql"), Integer.class, productName);
             if (products == 0) {
-                Instant now = Instant.now();
                 jdbc.update(sql.load("fixtures/insert-product.sql"),
                         productName, "Profile fixture", new BigDecimal("29.99"),
-                        new BigDecimal("19.99"), 20,
-                        Timestamp.from(now.minus(1, ChronoUnit.HOURS)),
-                        Timestamp.from(now.plus(1, ChronoUnit.DAYS)));
+                        new BigDecimal("19.99"), 20);
             }
         };
     }

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.flashdeal.mapper.OrderMapper">
+    <resultMap id="orderDetail" type="com.flashdeal.dto.OrderDetailVO">
+        <constructor>
+            <idArg column="order_id" javaType="java.lang.Long"/>
+            <arg column="order_no" javaType="java.lang.String"/>
+            <arg column="buyer_username" javaType="java.lang.String"/>
+            <arg column="product_id" javaType="java.lang.Long"/>
+            <arg column="product_name" javaType="java.lang.String"/>
+            <arg column="order_amount" javaType="java.math.BigDecimal"/>
+            <arg column="created_at" javaType="java.time.LocalDateTime"/>
+        </constructor>
+    </resultMap>
+
+    <select id="selectHistory" resultMap="orderDetail">
+        SELECT o.id AS order_id, o.order_no, u.username AS buyer_username,
+               p.id AS product_id, p.name AS product_name,
+               o.order_amount, o.created_at
+        FROM t_order o
+        JOIN t_user u ON u.id = o.user_id
+        JOIN t_product p ON p.id = o.product_id
+        WHERE o.user_id = #{buyerId}
+        ORDER BY o.created_at DESC, o.id DESC
+    </select>
+</mapper>

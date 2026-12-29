@@ -25,11 +25,11 @@ This checklist follows the five stages in the [project plan](Plan.md). Each stag
 
 Depends on the migrated schema and authenticated buyer identity from Stage 1.
 
-- [ ] Add `User`, `Product`, and `Order` entities with `BaseMapper<T>` interfaces. Use `BigDecimal` for prices and order amounts.
-- [ ] Register `PaginationInnerInterceptor(DbType.MYSQL)` and use `Page<T>` for both paginated endpoints. Keep controller logic limited to routing, Jakarta validation, and mapping through services.
-- [ ] Implement public `GET /api/products` using response records that expose prices and sale windows while omitting remaining stock.
-- [ ] Implement `GET /api/orders/me` using the JWT buyer ID. Join orders, users, and products in `OrderMapper.xml`, filter by buyer in SQL, map to `OrderDetailVO`, and sort by creation time and ID for stable paging.
-- [ ] **Completion check:** With fixtures for two buyers, verify that pagination is stable, historical prices come from the recorded order amount, and each buyer sees only their own orders. Verify that unauthenticated order-history requests return `401`.
+- [x] Add `User`, `Product`, and `Order` entities with `BaseMapper<T>` interfaces. Use `BigDecimal` for prices and order amounts.
+- [x] Register `PaginationInnerInterceptor(DbType.MYSQL)` and use `Page<T>` for both paginated endpoints. Keep controller logic limited to routing, Jakarta validation, and mapping through services.
+- [x] Implement public `GET /api/products` using response records that expose prices and sale windows while omitting remaining stock.
+- [x] Implement `GET /api/orders/me` using the JWT buyer ID. Join orders, users, and products in `OrderMapper.xml`, filter by buyer in SQL, map to `OrderDetailVO`, and sort by creation time and ID for stable paging.
+- [x] **Completion check:** With fixtures for two buyers, verify that pagination is stable, historical prices come from the recorded order amount, and each buyer sees only their own orders. Verify that unauthenticated order-history requests return `401`.
 
 ## Stage 3 — Redis product detail cache
 

@@ -8,13 +8,12 @@ Spring Boot service that accepts orders through Kafka and writes them to Postgre
 | --- | --- |
 | `src/main/java/orderintake` | Application entry point |
 | `.../config` | HikariCP budget and Kafka listener configuration |
-| `.../component` | Admission control, Kafka backlog monitoring, and metrics |
+| `.../component` | Admission control, Kafka backlog monitoring, metrics, and operator authentication filter |
 | `.../controller` | Order and operator HTTP endpoints |
 | `.../service` | Order writes, admission, budgets, recovery, and replay |
 | `.../repository` | JDBC access to orders, budgets, and replay audit |
 | `.../entity` | PostgreSQL order model, order submission, recovery metadata, and Kafka topic/header names |
 | `.../exception` | Domain and replay errors |
-| `.../security` | Operator token filter |
 | `.../consumer` / `.../producer` | Kafka listeners and primary-topic publishing |
 | `src/test/java/orderintake` | Tests grouped by the same packages |
 | `src/main/resources/db/migration` | Flyway migrations |

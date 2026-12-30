@@ -1,4 +1,4 @@
-package orderintake.service;
+package orderintake.component;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;

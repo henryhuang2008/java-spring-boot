@@ -1,6 +1,6 @@
 package orderintake.controller;
 
-import orderintake.service.OrderAdmission;
+import orderintake.component.OrderAdmission;
 import orderintake.producer.OrderPublisher;
 import orderintake.dto.OrderSubmission;
 

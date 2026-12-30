@@ -1,4 +1,4 @@
-package orderintake.service;
+package orderintake.component;
 
 import orderintake.dto.OrderSubmission;
 import orderintake.kafka.OrderTopics;

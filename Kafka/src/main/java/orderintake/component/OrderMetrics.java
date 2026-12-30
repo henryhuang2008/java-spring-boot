@@ -1,8 +1,6 @@
-package orderintake.observability;
+package orderintake.component;
 
 import orderintake.service.CapacityManager;
-import orderintake.service.KafkaBacklogMonitor;
-import orderintake.service.OrderAdmission;
 
 
 import io.micrometer.core.instrument.Gauge;

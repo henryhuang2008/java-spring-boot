@@ -1,14 +1,10 @@
 package orderintake.controller;
 
-import orderintake.component.OrderAdmission;
-import orderintake.component.KafkaBacklogMonitor;
 import orderintake.producer.OrderPublisher;
 
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.verifyNoInteractions;
-import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -34,27 +30,8 @@ class OrderControllerTest {
     @MockitoBean
     private OrderPublisher publisher;
 
-    @MockitoBean
-    private OrderAdmission admission;
-
-    @MockitoBean
-    private KafkaBacklogMonitor backlogMonitor;
-
-    @MockitoBean
-    private orderintake.repository.CapacityStore capacityStore;
-
-    @MockitoBean
-    private orderintake.repository.ReplayAuditStore replayAuditStore;
-
-    @MockitoBean
-    private orderintake.service.CapacityManager capacityManager;
-
-    @MockitoBean
-    private orderintake.service.OrderReplayService replayService;
-
     @Test
     void acceptsAfterPublisherReturns() throws Exception {
-        when(admission.isOpen()).thenReturn(true);
         mockMvc.perform(post("/orders").contentType(MediaType.APPLICATION_JSON).content(VALID_ORDER))
                 .andExpect(status().isAccepted())
                 .andExpect(jsonPath("$.status").value("accepted"));
@@ -69,7 +46,6 @@ class OrderControllerTest {
 
     @Test
     void returnsRetryableErrorWhenPublicationFails() throws Exception {
-        when(admission.isOpen()).thenReturn(true);
         doThrow(new ExecutionException(new IllegalStateException("broker unavailable")))
                 .when(publisher).publish(any());
 
@@ -80,20 +56,10 @@ class OrderControllerTest {
 
     @Test
     void returnsRetryableErrorWhenConfirmationTimesOut() throws Exception {
-        when(admission.isOpen()).thenReturn(true);
         doThrow(new TimeoutException("confirmation timed out")).when(publisher).publish(any());
 
         mockMvc.perform(post("/orders").contentType(MediaType.APPLICATION_JSON).content(VALID_ORDER))
                 .andExpect(status().isServiceUnavailable());
     }
 
-    @Test
-    void returnsRetryableErrorWhenAdmissionIsClosed() throws Exception {
-        when(admission.isOpen()).thenReturn(false);
-
-        mockMvc.perform(post("/orders").contentType(MediaType.APPLICATION_JSON).content(VALID_ORDER))
-                .andExpect(status().isServiceUnavailable());
-
-        verifyNoInteractions(publisher);
-    }
 }

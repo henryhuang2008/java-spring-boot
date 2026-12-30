@@ -1,0 +1,18 @@
+spring:
+  threads:
+    virtual:
+      enabled: true
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      acks: all
+      properties:
+        enable.idempotence: true
+        max.block.ms: 5000
+        delivery.timeout.ms: 10000
+        request.timeout.ms: 5000
+        spring.json.type.mapping: "com.example.orderintake.OrderSubmission:orderintake.entity.OrderSubmission"
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+orders:
+  producer:
+    confirmation-timeout: 12s

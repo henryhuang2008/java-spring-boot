@@ -1,4 +1,6 @@
 spring:
+  main:
+    web-application-type: none
   threads:
     virtual:
       enabled: true
@@ -6,8 +8,6 @@ spring:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/orders}
     username: ${DB_USER:orders}
     password: ${DB_PASSWORD:orders}
-    hikari:
-      maximum-pool-size: ${API_DB_CONNECTIONS:2}
   kafka:
     listener:
       ack-mode: manual_immediate
@@ -38,14 +38,6 @@ spring:
     enabled: true
 orders:
   instance-id: ${ORDERS_INSTANCE_ID:${random.uuid}}
-  operator:
-    tokens: ${ORDERS_OPERATOR_TOKENS:}
-  admission:
-    open: ${ORDERS_ADMISSION_OPEN:true}
-    max-primary-lag: ${ORDERS_MAX_PRIMARY_LAG:100000}
-    max-retry-lag: ${ORDERS_MAX_RETRY_LAG:100000}
-    max-dlt-records: ${ORDERS_MAX_DLT_RECORDS:1000000}
-    max-pending-age: ${ORDERS_MAX_PENDING_AGE:30m}
   capacity:
     fleet-connections: ${ORDERS_FLEET_CONNECTIONS:10}
     max-replicas: ${ORDERS_MAX_REPLICAS:2}
@@ -53,8 +45,3 @@ orders:
     confirmation-timeout: 12s
   retry:
     window: ${ORDERS_RETRY_WINDOW:1h}
-management:
-  endpoints:
-    web:
-      exposure:
-        include: health,prometheus

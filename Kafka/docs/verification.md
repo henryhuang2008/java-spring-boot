@@ -1,3 +1,9 @@
+# Current independent applications verification
+
+The two independent projects passed clean tests and executable packaging. The API started while PostgreSQL was stopped and accepted an order into Kafka. After PostgreSQL returned, the non-web consumer started and created exactly one row for that order. The consumer had no listening ports. JAR inspection confirmed the API contains no PostgreSQL/JDBC dependencies, the consumer contains no Tomcat/Spring Web dependencies, and neither depends on a shared core module. Temporary processes were stopped and PostgreSQL was restored.
+
+The results below describe earlier architectures, including controls removed during simplification.
+
 # Stage 1–3 verification
 
 ## Separate API and consumer verification

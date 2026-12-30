@@ -1,6 +1,5 @@
 package orderintake.controller;
 
-import orderintake.component.OrderAdmission;
 import orderintake.producer.OrderPublisher;
 import orderintake.entity.OrderSubmission;
 
@@ -22,19 +21,14 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/orders")
 public class OrderController {
     private final OrderPublisher publisher;
-    private final OrderAdmission admission;
 
-    public OrderController(OrderPublisher publisher, OrderAdmission admission) {
+    public OrderController(OrderPublisher publisher) {
         this.publisher = publisher;
-        this.admission = admission;
     }
 
     @PostMapping
     public ResponseEntity<?> submit(@Valid @RequestBody OrderSubmission submission)
             throws ExecutionException, TimeoutException {
-        if (!admission.isOpen()) {
-            return retryableError("Order admission is closed. Retry with the same orderId and payload.");
-        }
         try {
             publisher.publish(submission);
         } catch (InterruptedException exception) {

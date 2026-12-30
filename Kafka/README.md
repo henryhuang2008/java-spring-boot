@@ -1,25 +1,17 @@
 # Order intake
 
-Spring Boot service that accepts orders through Kafka and writes them to PostgreSQL within a fleet-wide budget.
+Two independent Java 21 and Spring Boot applications process orders through Kafka.
 
-## Project layout
-
-| Path | Contents |
+| Folder | Purpose |
 | --- | --- |
-| `api/src/main/java/orderintake` | HTTP order and operator endpoints, and API application entry point |
-| `consumer/src/main/java/orderintake` | Separate consumer application, Kafka listener, order write service, order repository |
-| `core/src/main/java/orderintake` | Shared entities, components, configuration, producer, and budget/replay services |
-| `core/src/main/resources` | Shared application configuration and Flyway migrations |
-| Each module's `src/test/java` | Tests for that module |
-| `infra/compose` and `infra/kafka` | Three-broker check and topic provisioning |
-| `infra/load` and `infra/observability` | Load driver, alert rules, dashboard, and local alert receiver |
-| `docs` | [Plan](docs/plan.md), [checklist](docs/todo.md), [runbook](docs/operations.md), and [verification](docs/verification.md) |
+| `api` | Validates HTTP order requests and publishes to Kafka. Requires Kafka only. |
+| `consumer` | Background Kafka worker that writes to PostgreSQL, retries failures, and publishes dead letters. Runs without HTTP. |
+| `docs` | Architecture, operations, and historical verification |
+| `infra` | Kafka provisioning and load test tools |
 
-This layout follows the layers in `first-api`. This service uses JDBC, so `entity/OrderEntity` is a plain record for the PostgreSQL row; Flyway defines the table.
+Each application has its own Maven build, configuration, and message classes. There is no shared Java module. Keep the order JSON contract and Kafka type mapping consistent when changing either project's entity classes. The root Maven file only builds both projects conveniently.
 
-Kafka still writes the original `com.example.orderintake.OrderSubmission` type token in record headers. The consumer maps that token to `orderintake.entity.OrderSubmission`, so previously accepted records remain readable.
-
-## Local start
+## Start locally
 
 ```powershell
 docker compose up -d
@@ -27,12 +19,14 @@ mvn clean package
 java -jar api/target/order-intake-api-0.1.0-SNAPSHOT.jar
 ```
 
-In a second terminal, start the consumer independently.
+In another terminal, start the worker.
 
 ```powershell
 java -jar consumer/target/order-intake-consumer-0.1.0-SNAPSHOT.jar
 ```
 
-The API listens on port 8080 and hosts authenticated budget and replay endpoints. The consumer listens on port 8081 for health and metrics. It does not expose `POST /orders`. Only consumer processes run Kafka listeners and consume the fleet write budget. Set `SERVER_PORT` to run another consumer locally.
+The API listens on port 8080. The consumer opens no HTTP port. Each project can also build independently with `mvn -f api/pom.xml clean package` or `mvn -f consumer/pom.xml clean package`.
 
-See [local development](docs/local-development.md) for requests, topic setup, and the three-broker check. Production sizing and monitoring deployment items remain tracked in the [checklist](docs/todo.md).
+Submit orders to `POST /orders`. A 202 response confirms Kafka acceptance. The database write occurs later in the consumer. Retry uncertain responses with the same order ID and payload.
+
+The simplified design removes operator HTTP endpoints, automatic backlog admission, HTTP metrics, and HTTP DLT replay. The consumer retains its centrally stored write budget, stale/zero-budget pause, idempotency, and retry/DLT processing. See [operations](docs/operations.md).

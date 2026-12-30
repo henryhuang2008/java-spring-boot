@@ -1,4 +1,4 @@
-package com.example.orderintake;
+package com.example.orderintake.messaging;
 
 import java.time.Instant;
 

@@ -1,4 +1,8 @@
-package com.example.orderintake;
+package com.example.orderintake.messaging;
+
+import com.example.orderintake.capacity.CapacityManager;
+import com.example.orderintake.persistence.OrderStore;
+import com.example.orderintake.OrderSubmission;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
@@ -7,8 +11,6 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
-import io.github.resilience4j.ratelimiter.RateLimiter;
-import io.github.resilience4j.ratelimiter.RateLimiterConfig;
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.util.UUID;
@@ -23,7 +25,7 @@ import org.springframework.kafka.KafkaException;
 
 class OrderConsumerTest {
     @Mock
-    private RateLimiter rateLimiter;
+    private CapacityManager capacityManager;
 
     @Mock
     private OrderStore orderStore;
@@ -40,13 +42,9 @@ class OrderConsumerTest {
     @BeforeEach
     void setUp() {
         MockitoAnnotations.openMocks(this);
-        RateLimiterConfig rateLimiterConfig = RateLimiterConfig.custom()
-                .limitForPeriod(1)
-                .limitRefreshPeriod(Duration.ofMillis(40))
-                .timeoutDuration(Duration.ZERO)
-                .build();
-        when(rateLimiter.getRateLimiterConfig()).thenReturn(rateLimiterConfig);
-        consumer = new OrderConsumer(rateLimiter, orderStore, orderRecovery);
+        when(capacityManager.capacityPause()).thenReturn(Duration.ofMillis(40));
+        consumer = new OrderConsumer(capacityManager, orderStore, orderRecovery,
+                new io.micrometer.core.instrument.simple.SimpleMeterRegistry());
         OrderSubmission submission = new OrderSubmission(UUID.randomUUID(), "customer", BigDecimal.ONE, "USD");
         record = new ConsumerRecord<>(OrderTopics.PRIMARY, 0, 0L, submission.orderId().toString(), submission);
         when(orderRecovery.timeUntilEligible(record)).thenReturn(Duration.ZERO);
@@ -54,7 +52,7 @@ class OrderConsumerTest {
 
     @Test
     void defersWithoutWritingWhenCapacityIsExhausted() {
-        when(rateLimiter.acquirePermission()).thenReturn(false);
+        when(capacityManager.acquirePermission()).thenReturn(false);
 
         consumer.consumePrimary(record, acknowledgment);
 
@@ -65,7 +63,7 @@ class OrderConsumerTest {
 
     @Test
     void acknowledgesAfterDatabaseSuccess() {
-        when(rateLimiter.acquirePermission()).thenReturn(true);
+        when(capacityManager.acquirePermission()).thenReturn(true);
 
         consumer.consumePrimary(record, acknowledgment);
 
@@ -75,7 +73,7 @@ class OrderConsumerTest {
 
     @Test
     void leavesFailureUnacknowledged() {
-        when(rateLimiter.acquirePermission()).thenReturn(true);
+        when(capacityManager.acquirePermission()).thenReturn(true);
         org.mockito.Mockito.doThrow(new IllegalStateException("database unavailable"))
                 .when(orderStore).createOrVerify(any());
 
@@ -91,13 +89,13 @@ class OrderConsumerTest {
         consumer.consumeRetry(record, acknowledgment);
 
         verify(acknowledgment).nack(Duration.ofSeconds(2));
-        verify(rateLimiter, never()).acquirePermission();
+        verify(capacityManager, never()).acquirePermission();
         verifyNoInteractions(orderStore);
     }
 
     @Test
     void acknowledgesAfterConfirmedRetryPublication() {
-        when(rateLimiter.acquirePermission()).thenReturn(true);
+        when(capacityManager.acquirePermission()).thenReturn(true);
         TransientDataAccessResourceException failure =
                 new TransientDataAccessResourceException("database unavailable");
         org.mockito.Mockito.doThrow(failure).when(orderStore).createOrVerify(record.value());
@@ -116,7 +114,7 @@ class OrderConsumerTest {
         retryRecord.headers().add(RecoveryHeaders.FIRST_RETRYABLE_FAILURE_AT,
                 "2026-01-01T00:00:00Z".getBytes(java.nio.charset.StandardCharsets.UTF_8));
         when(orderRecovery.timeUntilEligible(retryRecord)).thenReturn(Duration.ZERO);
-        when(rateLimiter.acquirePermission()).thenReturn(false);
+        when(capacityManager.acquirePermission()).thenReturn(false);
 
         consumer.consumeRetry(retryRecord, acknowledgment);
 
@@ -131,7 +129,7 @@ class OrderConsumerTest {
 
     @Test
     void failedRecoveryPublishLeavesSourceUnacknowledged() {
-        when(rateLimiter.acquirePermission()).thenReturn(true);
+        when(capacityManager.acquirePermission()).thenReturn(true);
         TransientDataAccessResourceException failure =
                 new TransientDataAccessResourceException("database unavailable");
         org.mockito.Mockito.doThrow(failure).when(orderStore).createOrVerify(record.value());
@@ -150,7 +148,7 @@ class OrderConsumerTest {
         retryRecord.headers().add(RecoveryHeaders.FIRST_RETRYABLE_FAILURE_AT,
                 "2026-01-01T00:00:00Z".getBytes(java.nio.charset.StandardCharsets.UTF_8));
         when(orderRecovery.timeUntilEligible(retryRecord)).thenReturn(Duration.ZERO);
-        when(rateLimiter.acquirePermission()).thenReturn(true);
+        when(capacityManager.acquirePermission()).thenReturn(true);
 
         consumer.consumeRetry(retryRecord, acknowledgment);
 

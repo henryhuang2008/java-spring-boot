@@ -1,4 +1,7 @@
-package com.example.orderintake;
+package com.example.orderintake.api;
+
+import com.example.orderintake.admission.OrderAdmission;
+import com.example.orderintake.messaging.OrderPublisher;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;

@@ -1,4 +1,6 @@
-package com.example.orderintake;
+package com.example.orderintake.messaging;
+
+import com.example.orderintake.OrderSubmission;
 
 import java.time.Duration;
 import java.util.concurrent.ExecutionException;

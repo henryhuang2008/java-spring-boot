@@ -1,0 +1,61 @@
+groups:
+  - name: order-intake
+    interval: 15s
+    rules:
+      - alert: OrderDeadLetterArrival
+        expr: increase(orders_dlt_published_total[1m]) > 0 or delta(orders_dlt_records[1m]) > 0
+        for: 0s
+        labels:
+          severity: page
+        annotations:
+          summary: An order entered the dead-letter topic
+      - alert: OrderPrimaryLagHigh
+        expr: max(orders_primary_lag) >= 100000
+        for: 1m
+        labels:
+          severity: warning
+      - alert: OrderRetryLagHigh
+        expr: max(orders_retry_lag) >= 100000
+        for: 1m
+        labels:
+          severity: warning
+      - alert: OrderOldestPendingHigh
+        expr: max(orders_pending_oldest_age_seconds) >= 1800
+        for: 1m
+        labels:
+          severity: warning
+      - alert: OrderBudgetStale
+        expr: orders_budget_fresh == 0 or absent(orders_budget_fresh)
+        for: 0s
+        labels:
+          severity: page
+      - alert: OrderAdmissionClosed
+        expr: orders_admission_open == 0
+        for: 0s
+        labels:
+          severity: warning
+      - alert: OrderWriteAttemptsHigh
+        expr: sum(rate(orders_write_attempts_total[1m])) > 50
+        for: 1m
+        labels:
+          severity: warning
+      - alert: OrderHikariPoolPressure
+        expr: sum by (instance) (hikaricp_connections_active) / sum by (instance) (hikaricp_connections_max) > 0.8
+        for: 1m
+        labels:
+          severity: warning
+      - alert: OrderBrokerDiskLow
+        expr: node_filesystem_avail_bytes{mountpoint="/var/lib/kafka"} / node_filesystem_size_bytes{mountpoint="/var/lib/kafka"} < 0.2
+        for: 1m
+        labels:
+          severity: page
+      - alert: OrderBrokerDiskMetricsMissing
+        expr: absent(node_filesystem_avail_bytes{mountpoint="/var/lib/kafka"})
+        for: 1m
+        labels:
+          severity: page
+      - alert: OrderDeadLetterRetentionHigh
+        expr: max(orders_dlt_records) >= 1000000
+        for: 0s
+        labels:
+          severity: page

@@ -1,0 +1,18 @@
+{
+  "title": "Order intake operations",
+  "uid": "order-intake-ops",
+  "schemaVersion": 39,
+  "refresh": "15s",
+  "time": {"from": "now-1h", "to": "now"},
+  "panels": [
+    {"id": 1, "title": "Primary and retry lag", "type": "timeseries", "gridPos": {"x": 0, "y": 0, "w": 12, "h": 8}, "targets": [{"refId": "A", "expr": "max(orders_primary_lag)", "legendFormat": "primary"}, {"refId": "B", "expr": "max(orders_retry_lag)", "legendFormat": "retry"}]},
+    {"id": 2, "title": "Oldest pending age (seconds)", "type": "timeseries", "gridPos": {"x": 12, "y": 0, "w": 12, "h": 8}, "targets": [{"refId": "A", "expr": "max(orders_pending_oldest_age_seconds)"}]},
+    {"id": 3, "title": "Fleet write attempts per second", "type": "timeseries", "gridPos": {"x": 0, "y": 8, "w": 12, "h": 8}, "targets": [{"refId": "A", "expr": "sum(rate(orders_write_attempts_total[1m]))"}]},
+    {"id": 4, "title": "Desired and applied write budget", "type": "timeseries", "gridPos": {"x": 12, "y": 8, "w": 12, "h": 8}, "targets": [{"refId": "A", "expr": "max(orders_budget_desired_tps)", "legendFormat": "desired fleet"}, {"refId": "B", "expr": "sum(orders_budget_applied_tps)", "legendFormat": "applied fleet"}]},
+    {"id": 5, "title": "Budget refresh age by replica", "type": "timeseries", "gridPos": {"x": 0, "y": 16, "w": 12, "h": 8}, "targets": [{"refId": "A", "expr": "orders_budget_refresh_age_seconds", "legendFormat": "{{instance}}"}]},
+    {"id": 6, "title": "DLT arrivals and retained records", "type": "timeseries", "gridPos": {"x": 12, "y": 16, "w": 12, "h": 8}, "targets": [{"refId": "A", "expr": "sum(increase(orders_dlt_published_total[1m]))", "legendFormat": "arrivals/min"}, {"refId": "B", "expr": "max(orders_dlt_records)", "legendFormat": "retained"}]},
+    {"id": 7, "title": "HikariCP pool pressure", "type": "timeseries", "gridPos": {"x": 0, "y": 24, "w": 12, "h": 8}, "targets": [{"refId": "A", "expr": "sum by (instance) (hikaricp_connections_active) / sum by (instance) (hikaricp_connections_max)", "legendFormat": "{{instance}}"}]},
+    {"id": 8, "title": "Broker disk available", "type": "timeseries", "gridPos": {"x": 12, "y": 24, "w": 12, "h": 8}, "targets": [{"refId": "A", "expr": "node_filesystem_avail_bytes{mountpoint=\"/var/lib/kafka\"} / node_filesystem_size_bytes{mountpoint=\"/var/lib/kafka\"}", "legendFormat": "{{instance}}"}]},
+    {"id": 9, "title": "Admission open", "type": "timeseries", "gridPos": {"x": 0, "y": 32, "w": 12, "h": 6}, "targets": [{"refId": "A", "expr": "orders_admission_open", "legendFormat": "{{instance}}"}]}
+  ]
+}

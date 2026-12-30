@@ -1,4 +1,4 @@
-package com.example.orderintake;
+package com.example.orderintake.messaging;
 
 public final class OrderTopics {
     public static final String PRIMARY = "orders-topic";

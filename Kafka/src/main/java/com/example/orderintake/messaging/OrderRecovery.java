@@ -1,5 +1,10 @@
-package com.example.orderintake;
+package com.example.orderintake.messaging;
 
+import com.example.orderintake.OrderSubmission;
+
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Duration;
@@ -23,16 +28,23 @@ public class OrderRecovery {
     private final Duration confirmationTimeout;
     private final Duration recoveryWindow;
     private final Clock clock;
+    private final Counter dltPublished;
 
     @Autowired
     public OrderRecovery(KafkaTemplate<String, OrderSubmission> kafkaTemplate,
             @Value("${orders.producer.confirmation-timeout}") Duration confirmationTimeout,
-            @Value("${orders.retry.window:1h}") Duration recoveryWindow) {
-        this(kafkaTemplate, confirmationTimeout, recoveryWindow, Clock.systemUTC());
+            @Value("${orders.retry.window:1h}") Duration recoveryWindow,
+            MeterRegistry meterRegistry) {
+        this(kafkaTemplate, confirmationTimeout, recoveryWindow, Clock.systemUTC(), meterRegistry);
     }
 
     OrderRecovery(KafkaTemplate<String, OrderSubmission> kafkaTemplate,
             Duration confirmationTimeout, Duration recoveryWindow, Clock clock) {
+        this(kafkaTemplate, confirmationTimeout, recoveryWindow, clock, new SimpleMeterRegistry());
+    }
+
+    OrderRecovery(KafkaTemplate<String, OrderSubmission> kafkaTemplate,
+            Duration confirmationTimeout, Duration recoveryWindow, Clock clock, MeterRegistry meterRegistry) {
         if (recoveryWindow.isNegative() || recoveryWindow.isZero()) {
             throw new IllegalArgumentException("The recovery window must be positive");
         }
@@ -40,6 +52,7 @@ public class OrderRecovery {
         this.confirmationTimeout = confirmationTimeout;
         this.recoveryWindow = recoveryWindow;
         this.clock = clock;
+        this.dltPublished = meterRegistry.counter("orders.dlt.published");
     }
 
     public Duration timeUntilEligible(ConsumerRecord<String, OrderSubmission> record) {
@@ -104,6 +117,9 @@ public class OrderRecovery {
                 destination, source.partition(), source.key(), source.value(), headers);
         try {
             kafkaTemplate.send(forwarded).get(confirmationTimeout.toMillis(), TimeUnit.MILLISECONDS);
+            if (destination.equals(OrderTopics.DLT)) {
+                dltPublished.increment();
+            }
         } catch (InterruptedException exception) {
             Thread.currentThread().interrupt();
             throw new KafkaException("Kafka recovery publication was interrupted", exception);

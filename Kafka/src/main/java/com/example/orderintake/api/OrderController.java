@@ -1,4 +1,8 @@
-package com.example.orderintake;
+package com.example.orderintake.api;
+
+import com.example.orderintake.admission.OrderAdmission;
+import com.example.orderintake.messaging.OrderPublisher;
+import com.example.orderintake.OrderSubmission;
 
 import jakarta.validation.Valid;
 import java.util.Map;

@@ -1,4 +1,7 @@
-package com.example.orderintake;
+package com.example.orderintake.messaging;
+
+import com.example.orderintake.OrderSubmission;
+import com.example.orderintake.OrderSubmissionConflictException;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;

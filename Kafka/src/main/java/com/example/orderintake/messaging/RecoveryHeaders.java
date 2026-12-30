@@ -1,4 +1,4 @@
-package com.example.orderintake;
+package com.example.orderintake.messaging;
 
 public final class RecoveryHeaders {
     public static final String FIRST_RETRYABLE_FAILURE_AT = "orders-first-retryable-failure-at";

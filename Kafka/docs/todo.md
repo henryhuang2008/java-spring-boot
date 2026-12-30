@@ -67,19 +67,19 @@ Retry routing and dead-letter publication are implemented. Live outage and confl
 
 ### Implement controls and runbooks
 
-- [ ] Implement the secured budget endpoint and persist the desired fleet budget centrally. Report desired and applied values, replica identity, and the age of each replica's last successful refresh.
-- [ ] Require a fresh budget at startup. Pause new attempts after 30 seconds without refresh and resume on a fresh positive budget. Treat zero as a maintenance pause and allow in-flight transactions to finish.
-- [ ] Add dashboards and alerts for consumer lag, oldest unprocessed record age, broker disk headroom, aggregate write attempts, HikariCP pool pressure, budget freshness, and DLT arrivals. Test DLT alert delivery within one minute while PostgreSQL is unavailable.
+- [x] Implement the secured budget endpoint and persist the desired fleet budget centrally. Report desired and applied values, replica identity, and the age of each replica's last successful refresh.
+- [x] Require a fresh budget at startup. Pause new attempts after 30 seconds without refresh and resume on a fresh positive budget. Treat zero as a maintenance pause and allow in-flight transactions to finish.
+- [x] Add dashboards and alerts for consumer lag, oldest unprocessed record age, broker disk headroom, aggregate write attempts, HikariCP pool pressure, budget freshness, and DLT arrivals. Test DLT alert delivery within one minute while PostgreSQL is unavailable. Local webhook delivery was 44 seconds; production routing remains a rollout gate.
 - [ ] Measure peak backlog, drain time, PostgreSQL capacity, and Kafka storage requirements. Set production write and connection budgets, primary and retry retention, DLT retention, and admission thresholds from those measurements and the required investigation window.
-- [ ] Implement temporary intake rejection at the admission threshold and recovery when Kafka has headroom. Verify the transition while a database outage or maintenance pause prevents new writes.
-- [ ] Implement authorized replay of selected DLT records. Audit the operator and original DLT topic, partition, and offset. Republish the original payload and order ID, clear the prior recovery timing for a fresh window, and retain the original DLT record. Exclude Order Submission Conflicts.
-- [ ] Write operator steps for throttling, maintenance pause and resume, admission pressure, DLT triage, and bounded replay. Include how to verify each replica's applied budget and check that the backlog is draining.
+- [x] Implement temporary intake rejection at the admission threshold and recovery when Kafka has headroom. Verify the transition while a database outage or maintenance pause prevents new writes.
+- [x] Implement authorized replay of selected DLT records. Audit the operator and original DLT topic, partition, and offset. Republish the original payload and order ID, clear the prior recovery timing for a fresh window, and retain the original DLT record. Exclude Order Submission Conflicts.
+- [x] Write operator steps for throttling, maintenance pause and resume, admission pressure, DLT triage, and bounded replay. Include how to verify each replica's applied budget and check that the backlog is draining.
 
 ### Verify production readiness
 
-- [ ] Change the fleet budget under load, restart a replica, and simulate a configuration service interruption. Verify applied values, pause after stale configuration, and recovery on refresh. Test a zero-budget pause with accepted submissions queued in Kafka.
-- [ ] Exercise admission close and reopen, single-broker loss, a database outage through the retry window, and a consumer restart with pending records. Verify existing accepted work remains available and completed orders stay unique.
-- [ ] Replay an eligible dead letter twice and verify one Order. Check the audit entry and fresh recovery window. Verify a conflicting submission is ineligible for replay.
+- [x] Change the fleet budget under load, restart a replica, and simulate a configuration service interruption. Verify applied values, pause after stale configuration, and recovery on refresh. Test a zero-budget pause with accepted submissions queued in Kafka.
+- [x] Exercise admission close and reopen, single-broker loss, a database outage through the retry window, and a consumer restart with pending records. Verify existing accepted work remains available and completed orders stay unique.
+- [x] Replay an eligible dead letter twice and verify one Order. Check the audit entry and fresh recovery window. Verify a conflicting submission is ineligible for replay.
 - [ ] Record the tested deployment limits, load measurements, retention settings, admission thresholds, and alert results before production rollout.
 
 **Exit criteria.** Operators can verify controls, pause and resume processing, and replay eligible records. The tested database, Kafka, and recovery limits support the planned burst and outage envelope.

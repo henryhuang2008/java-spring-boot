@@ -67,6 +67,8 @@ Implement deadline-aware retry routing, confirmed retry and DLT publication, fai
 
 Persist the desired budget, report the applied budget by replica, and implement zero-budget and stale-budget pauses. Add admission guardrails, dashboards, incoming DLT alerts, and the authorized replay procedure. Set the production limits and retention from measured load and drain time.
 
+The initial planning defaults are 50 attempted writes/s and ten database connections across at most two replicas, 1 TiB usable Kafka storage per broker, a one-hour database outage, seven-day primary/retry retention, and a 30-day DLT investigation window. Admission initially closes at 100,000 primary lag, 100,000 retry lag, 1,000,000 retained DLT records, or 30 minutes of pending age. Alert when broker free space falls below 20%. These values require staging measurement and adjustment before production rollout; see [operations](operations.md) for the storage calculation.
+
 **Exit criteria.** Operators can verify a fleet-wide change without a restart, pause and resume writes, and replay an eligible DLT record safely. Staging verification covers broker and database outages, crash recovery, admission thresholds, and load at the maximum replica count.
 
 ## 4. Risk Mitigation & Production Readiness

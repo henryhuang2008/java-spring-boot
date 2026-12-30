@@ -1,4 +1,7 @@
-package com.example.orderintake;
+package com.example.orderintake.persistence;
+
+import com.example.orderintake.OrderSubmission;
+import com.example.orderintake.OrderSubmissionConflictException;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;

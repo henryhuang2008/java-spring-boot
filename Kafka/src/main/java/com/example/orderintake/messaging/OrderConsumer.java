@@ -1,6 +1,12 @@
-package com.example.orderintake;
+package com.example.orderintake.messaging;
 
-import io.github.resilience4j.ratelimiter.RateLimiter;
+import com.example.orderintake.capacity.CapacityManager;
+import com.example.orderintake.persistence.OrderStore;
+import com.example.orderintake.OrderSubmission;
+import com.example.orderintake.OrderSubmissionConflictException;
+
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.MeterRegistry;
 import java.time.Duration;
 import java.util.concurrent.atomic.AtomicBoolean;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
@@ -13,18 +19,19 @@ import org.springframework.stereotype.Component;
 @Component
 public class OrderConsumer {
     private static final Logger logger = LoggerFactory.getLogger(OrderConsumer.class);
-    private final RateLimiter writeRateLimiter;
-    private final Duration capacityPause;
+    private final CapacityManager capacityManager;
     private final OrderStore orderStore;
     private final OrderRecovery orderRecovery;
+    private final Counter writeAttempts;
     private final AtomicBoolean primaryVirtualThreadObserved = new AtomicBoolean();
     private final AtomicBoolean retryVirtualThreadObserved = new AtomicBoolean();
 
-    public OrderConsumer(RateLimiter writeRateLimiter, OrderStore orderStore, OrderRecovery orderRecovery) {
-        this.writeRateLimiter = writeRateLimiter;
-        this.capacityPause = writeRateLimiter.getRateLimiterConfig().getLimitRefreshPeriod();
+    public OrderConsumer(CapacityManager capacityManager, OrderStore orderStore, OrderRecovery orderRecovery,
+            MeterRegistry meterRegistry) {
+        this.capacityManager = capacityManager;
         this.orderStore = orderStore;
         this.orderRecovery = orderRecovery;
+        this.writeAttempts = meterRegistry.counter("orders.write.attempts");
     }
 
     @KafkaListener(topics = OrderTopics.PRIMARY, groupId = "order-intake", concurrency = "2")
@@ -50,11 +57,12 @@ public class OrderConsumer {
             acknowledgment.nack(untilEligible);
             return;
         }
-        if (!writeRateLimiter.acquirePermission()) {
-            acknowledgment.nack(capacityPause);
+        if (!capacityManager.acquirePermission()) {
+            acknowledgment.nack(capacityManager.capacityPause());
             return;
         }
         try {
+            writeAttempts.increment();
             orderStore.createOrVerify(record.value());
         } catch (OrderSubmissionConflictException exception) {
             orderRecovery.publishDeadLetter(record, exception);

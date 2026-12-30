@@ -40,9 +40,12 @@ services:
       kafka:
         condition: service_healthy
     volumes:
-      - ./infra/create-topics.sh:/create-topics.sh:ro
+      - ./infra/kafka/create-topics.sh:/create-topics.sh:ro
     entrypoint: ["/bin/bash", "/create-topics.sh"]
     environment:
       BOOTSTRAP_SERVER: kafka:29092
       REPLICATION_FACTOR: 1
       MIN_IN_SYNC_REPLICAS: 1
+      PRIMARY_RETENTION_MS: 604800000
+      RETRY_RETENTION_MS: 604800000
+      DLT_RETENTION_MS: 2592000000

@@ -6,17 +6,11 @@ Spring Boot service that accepts orders through Kafka and writes them to Postgre
 
 | Path | Contents |
 | --- | --- |
-| `src/main/java/orderintake` | Application entry point |
-| `.../config` | HikariCP budget and Kafka listener configuration |
-| `.../component` | Admission control, Kafka backlog monitoring, metrics, and operator authentication filter |
-| `.../controller` | Order and operator HTTP endpoints |
-| `.../service` | Order writes, admission, budgets, recovery, and replay |
-| `.../repository` | JDBC access to orders, budgets, and replay audit |
-| `.../entity` | PostgreSQL order model, order submission, recovery metadata, and Kafka topic/header names |
-| `.../exception` | Domain and replay errors |
-| `.../consumer` / `.../producer` | Kafka listeners and primary-topic publishing |
-| `src/test/java/orderintake` | Tests grouped by the same packages |
-| `src/main/resources/db/migration` | Flyway migrations |
+| `api/src/main/java/orderintake` | HTTP order endpoint and API application entry point |
+| `consumer/src/main/java/orderintake` | Separate consumer application, Kafka listener, order write service, and order repository |
+| `core/src/main/java/orderintake` | Shared entities, components, configuration, producer, budget/replay services, and operator endpoints |
+| `core/src/main/resources` | Shared application configuration and Flyway migrations |
+| Each module's `src/test/java` | Tests for that module |
 | `infra/compose` and `infra/kafka` | Three-broker check and topic provisioning |
 | `infra/load` and `infra/observability` | Load driver, alert rules, dashboard, and local alert receiver |
 | `docs` | [Plan](docs/plan.md), [checklist](docs/todo.md), [runbook](docs/operations.md), and [verification](docs/verification.md) |
@@ -29,8 +23,16 @@ Kafka still writes the original `com.example.orderintake.OrderSubmission` type t
 
 ```powershell
 docker compose up -d
-mvn test
-mvn spring-boot:run
+mvn clean package
+java -jar api/target/order-intake-api-0.1.0-SNAPSHOT.jar
 ```
+
+In a second terminal, start the consumer independently.
+
+```powershell
+java -jar consumer/target/order-intake-consumer-0.1.0-SNAPSHOT.jar
+```
+
+The API listens on port 8080. The consumer listens on port 8081 for health, metrics, budget controls, and replay. It does not expose `POST /orders`. Only consumer processes run Kafka listeners and consume the fleet write budget. Set `SERVER_PORT` to run another consumer locally.
 
 See [local development](docs/local-development.md) for requests, topic setup, and the three-broker check. Production sizing and monitoring deployment items remain tracked in the [checklist](docs/todo.md).

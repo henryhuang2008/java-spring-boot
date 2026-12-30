@@ -13,6 +13,31 @@ Build an asynchronous order intake pipeline using Java 21, Spring Boot 3, Apache
 
 ## 2. Target Architecture & Data Flow
 
+### Separate API and consumer processes
+
+The Maven modules `api` and `consumer` produce independent executable JARs. They share entities and infrastructure through `core`. The API accepts orders and publishes to Kafka. The consumer reads records and writes orders to PostgreSQL. Budget and replay endpoints run on the consumer management port. The two-replica processing limit and fleet budgets apply to consumers. API database pools are sized separately.
+
+### Order request workflow
+
+```text
+Client → OrderController → OrderAdmission → OrderPublisher
+       → Kafka orders-topic → OrderConsumer → CapacityManager
+       → OrderWriteService → OrderStore → PostgreSQL
+```
+
+1. The controller validates the request and checks admission.
+2. The publisher sends the order to Kafka using `orderId` as the key. The API returns `202 Accepted` after Kafka confirms publication.
+3. The consumer reads the order asynchronously and checks the database write budget.
+4. The write service uses the repository to insert the order or verify an existing order in a transaction.
+5. The consumer acknowledges the Kafka record after the transaction commits or a recovery publication is confirmed.
+
+### Failure paths
+
+- Closed admission or unconfirmed Kafka publication returns `503`. Clients retry with the same order ID and payload.
+- A database failure sends the order through retry topics. A failed attempt at or beyond the recovery deadline sends it to the dead-letter topic.
+- The same order ID and payload leave one database row. A different payload for an existing ID goes directly to the dead-letter topic.
+- A depleted write budget defers the record on its current topic without counting a database failure.
+
 ### Ingestion and Kafka durability
 
 1. Validate each Order Submission using an immutable Java record. Require a stable, client-supplied `orderId` and use it as the Kafka key. Clients retry an uncertain response with the same order ID and payload.

@@ -1,5 +1,9 @@
 # Stage 1–3 verification
 
+## Separate API and consumer verification
+
+The project builds `core`, `api`, and `consumer` Maven modules. Module tests and executable packaging passed after the split. With only the API running, a test submission returned 202 while PostgreSQL contained zero rows for that order. Starting the independent consumer created exactly one row. The consumer health endpoint reported UP, its budget endpoint reported a fresh 25 TPS allocation from the 50 TPS fleet budget, and `POST /orders` on its management port returned 404. API JAR inspection confirmed it contains no listener or order write classes. The temporary processes were stopped after verification.
+
 ## Stage 1 · Kafka acceptance
 
 - `mvn test` passed with Java 21 and Spring Boot 3.5.6. Local Kafka and PostgreSQL started, Flyway applied migration V1, and the producer returned `202` only after a confirmed send. Validation returned `400`. A stopped Kafka broker returned `503`. The explicit `ORDERS_ADMISSION_OPEN=false` path returns `503` without publishing.

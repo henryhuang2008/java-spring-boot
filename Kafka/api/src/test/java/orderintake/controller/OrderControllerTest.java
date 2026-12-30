@@ -1,6 +1,7 @@
 package orderintake.controller;
 
 import orderintake.component.OrderAdmission;
+import orderintake.component.KafkaBacklogMonitor;
 import orderintake.producer.OrderPublisher;
 
 
@@ -35,6 +36,9 @@ class OrderControllerTest {
 
     @MockitoBean
     private OrderAdmission admission;
+
+    @MockitoBean
+    private KafkaBacklogMonitor backlogMonitor;
 
     @Test
     void acceptsAfterPublisherReturns() throws Exception {

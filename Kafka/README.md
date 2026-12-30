@@ -7,19 +7,24 @@ Spring Boot service that accepts orders through Kafka and writes them to Postgre
 | Path | Contents |
 | --- | --- |
 | `src/main/java/orderintake` | Application entry point |
-| `.../dto` / `.../exception` | Order request data and submission conflict exception |
-| `.../api` | HTTP endpoints and operator authentication |
-| `.../admission` | Kafka backlog measurements and intake admission |
-| `.../capacity` | Persisted fleet budget and database connection limits |
-| `.../messaging` | Kafka consumers, publishing, retries, and DLT handoff |
-| `.../persistence` | PostgreSQL order and replay audit stores |
-| `.../replay` | Selected DLT replay and replay errors |
+| `.../config` | HikariCP budget and Kafka listener configuration |
+| `.../controller` | Order and operator HTTP endpoints |
+| `.../service` | Order writes, admission, budgets, recovery, and replay |
+| `.../repository` | JDBC access to orders, budgets, and replay audit |
+| `.../entity` | The PostgreSQL order row model |
+| `.../dto` | Order request and recovery metadata records |
+| `.../exception` | Domain and replay errors |
+| `.../security` | Operator token filter |
+| `.../consumer` / `.../producer` | Kafka listeners and primary-topic publishing |
+| `.../kafka` | Shared topic and recovery-header names |
 | `.../observability` | Application metrics |
 | `src/test/java/orderintake` | Tests grouped by the same packages |
 | `src/main/resources/db/migration` | Flyway migrations |
 | `infra/compose` and `infra/kafka` | Three-broker check and topic provisioning |
 | `infra/load` and `infra/observability` | Load driver, alert rules, dashboard, and local alert receiver |
 | `docs` | [Plan](docs/plan.md), [checklist](docs/todo.md), [runbook](docs/operations.md), and [verification](docs/verification.md) |
+
+This layout follows the layers in `first-api`. This service uses JDBC, so `entity/OrderEntity` is a plain record for the PostgreSQL row; Flyway defines the table.
 
 Kafka still writes the original `com.example.orderintake.OrderSubmission` type token in record headers. The consumer maps that token to `orderintake.dto.OrderSubmission`, so previously accepted records remain readable.
 

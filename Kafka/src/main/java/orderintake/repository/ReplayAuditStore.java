@@ -1,6 +1,6 @@
 package orderintake.repository;
 
-import orderintake.kafka.OrderTopics;
+import orderintake.entity.OrderTopics;
 
 
 import java.util.UUID;

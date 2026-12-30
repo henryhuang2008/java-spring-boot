@@ -1,4 +1,4 @@
-package orderintake.kafka;
+package orderintake.entity;
 
 public final class RecoveryHeaders {
     public static final String FIRST_RETRYABLE_FAILURE_AT = "orders-first-retryable-failure-at";

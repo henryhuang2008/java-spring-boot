@@ -1,9 +1,9 @@
 package orderintake.service;
 
-import orderintake.dto.OrderSubmission;
+import orderintake.entity.OrderSubmission;
 import orderintake.exception.OrderSubmissionConflictException;
-import orderintake.kafka.OrderTopics;
-import orderintake.kafka.RecoveryHeaders;
+import orderintake.entity.OrderTopics;
+import orderintake.entity.RecoveryHeaders;
 
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

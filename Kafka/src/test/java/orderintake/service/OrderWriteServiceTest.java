@@ -10,7 +10,7 @@ import static org.mockito.Mockito.when;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.math.BigDecimal;
 import java.util.UUID;
-import orderintake.dto.OrderSubmission;
+import orderintake.entity.OrderSubmission;
 import orderintake.entity.OrderEntity;
 import orderintake.exception.OrderSubmissionConflictException;
 import orderintake.repository.OrderStore;

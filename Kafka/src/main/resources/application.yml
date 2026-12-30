@@ -19,7 +19,7 @@ spring:
         max.block.ms: 5000
         delivery.timeout.ms: 10000
         request.timeout.ms: 5000
-        spring.json.type.mapping: "com.example.orderintake.OrderSubmission:orderintake.dto.OrderSubmission"
+        spring.json.type.mapping: "com.example.orderintake.OrderSubmission:orderintake.entity.OrderSubmission"
       value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
     consumer:
       group-id: order-intake
@@ -29,9 +29,9 @@ spring:
       value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
       properties:
         max.poll.interval.ms: 300000
-        spring.json.trusted.packages: orderintake.dto
-        spring.json.value.default.type: orderintake.dto.OrderSubmission
-        spring.json.type.mapping: "com.example.orderintake.OrderSubmission:orderintake.dto.OrderSubmission"
+        spring.json.trusted.packages: orderintake.entity
+        spring.json.value.default.type: orderintake.entity.OrderSubmission
+        spring.json.type.mapping: "com.example.orderintake.OrderSubmission:orderintake.entity.OrderSubmission"
   flyway:
     enabled: true
 orders:

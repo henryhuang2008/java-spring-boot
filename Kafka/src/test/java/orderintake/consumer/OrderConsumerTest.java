@@ -3,9 +3,9 @@ package orderintake.consumer;
 import orderintake.service.CapacityManager;
 import orderintake.service.OrderRecovery;
 import orderintake.service.OrderWriteService;
-import orderintake.dto.OrderSubmission;
-import orderintake.kafka.OrderTopics;
-import orderintake.kafka.RecoveryHeaders;
+import orderintake.entity.OrderSubmission;
+import orderintake.entity.OrderTopics;
+import orderintake.entity.RecoveryHeaders;
 
 
 import static org.junit.jupiter.api.Assertions.assertThrows;

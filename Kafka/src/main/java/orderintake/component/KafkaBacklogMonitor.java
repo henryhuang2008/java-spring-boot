@@ -1,8 +1,8 @@
 package orderintake.component;
 
-import orderintake.dto.OrderSubmission;
-import orderintake.kafka.OrderTopics;
-import orderintake.kafka.RecoveryHeaders;
+import orderintake.entity.OrderSubmission;
+import orderintake.entity.OrderTopics;
+import orderintake.entity.RecoveryHeaders;
 
 
 import jakarta.annotation.PreDestroy;

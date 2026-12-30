@@ -1,4 +1,4 @@
-package orderintake.dto;
+package orderintake.entity;
 
 import java.time.Instant;
 

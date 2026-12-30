@@ -1,7 +1,7 @@
 package orderintake.producer;
 
-import orderintake.dto.OrderSubmission;
-import orderintake.kafka.OrderTopics;
+import orderintake.entity.OrderSubmission;
+import orderintake.entity.OrderTopics;
 
 
 import java.time.Duration;

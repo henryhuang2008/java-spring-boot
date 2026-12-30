@@ -3,9 +3,9 @@ package orderintake.consumer;
 import orderintake.service.CapacityManager;
 import orderintake.service.OrderRecovery;
 import orderintake.service.OrderWriteService;
-import orderintake.dto.OrderSubmission;
+import orderintake.entity.OrderSubmission;
 import orderintake.exception.OrderSubmissionConflictException;
-import orderintake.kafka.OrderTopics;
+import orderintake.entity.OrderTopics;
 
 
 import io.micrometer.core.instrument.Counter;

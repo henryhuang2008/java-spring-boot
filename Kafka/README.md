@@ -12,12 +12,10 @@ Spring Boot service that accepts orders through Kafka and writes them to Postgre
 | `.../controller` | Order and operator HTTP endpoints |
 | `.../service` | Order writes, admission, budgets, recovery, and replay |
 | `.../repository` | JDBC access to orders, budgets, and replay audit |
-| `.../entity` | The PostgreSQL order row model |
-| `.../dto` | Order request and recovery metadata records |
+| `.../entity` | PostgreSQL order model, order submission, recovery metadata, and Kafka topic/header names |
 | `.../exception` | Domain and replay errors |
 | `.../security` | Operator token filter |
 | `.../consumer` / `.../producer` | Kafka listeners and primary-topic publishing |
-| `.../kafka` | Shared topic and recovery-header names |
 | `src/test/java/orderintake` | Tests grouped by the same packages |
 | `src/main/resources/db/migration` | Flyway migrations |
 | `infra/compose` and `infra/kafka` | Three-broker check and topic provisioning |
@@ -26,7 +24,7 @@ Spring Boot service that accepts orders through Kafka and writes them to Postgre
 
 This layout follows the layers in `first-api`. This service uses JDBC, so `entity/OrderEntity` is a plain record for the PostgreSQL row; Flyway defines the table.
 
-Kafka still writes the original `com.example.orderintake.OrderSubmission` type token in record headers. The consumer maps that token to `orderintake.dto.OrderSubmission`, so previously accepted records remain readable.
+Kafka still writes the original `com.example.orderintake.OrderSubmission` type token in record headers. The consumer maps that token to `orderintake.entity.OrderSubmission`, so previously accepted records remain readable.
 
 ## Local start
 

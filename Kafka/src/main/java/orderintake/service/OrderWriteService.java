@@ -2,7 +2,7 @@ package orderintake.service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import orderintake.dto.OrderSubmission;
+import orderintake.entity.OrderSubmission;
 import orderintake.entity.OrderEntity;
 import orderintake.exception.OrderSubmissionConflictException;
 import orderintake.repository.OrderStore;

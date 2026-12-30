@@ -2,7 +2,7 @@ package orderintake.controller;
 
 import orderintake.component.OrderAdmission;
 import orderintake.producer.OrderPublisher;
-import orderintake.dto.OrderSubmission;
+import orderintake.entity.OrderSubmission;
 
 
 import jakarta.validation.Valid;

@@ -8,7 +8,7 @@ Send a request with `POST http://localhost:8080/orders` and JSON like `{"orderId
 
 The primary consumer creates orders in PostgreSQL. A duplicate submission with the same `orderId` and payload leaves one row. A conflicting payload goes directly to `orders-topic-dlt`. A database failure moves the submission through the retry topics with its original Kafka coordinates and first failure timestamp in headers. The default recovery window is one hour. Set `ORDERS_RETRY_WINDOW` only when exercising a shorter local failure scenario.
 
-The Java source package is `orderintake`. The Kafka serializer retains the previous `com.example.orderintake.OrderSubmission` header token, and the consumer maps it to `orderintake.dto.OrderSubmission` so records accepted before the package change can still be processed.
+The Java source package is `orderintake`. The Kafka serializer retains the previous `com.example.orderintake.OrderSubmission` header token, and the consumer maps it to `orderintake.entity.OrderSubmission` so records accepted before the package change can still be processed.
 
 Inspect a dead letter with `docker exec kafka-kafka-1 /opt/kafka/bin/kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic orders-topic-dlt --from-beginning --max-messages 1 --property print.key=true --property print.headers=true`. The retry consumers use the `order-intake-retry` group and share the same local write budget as the primary consumer.
 

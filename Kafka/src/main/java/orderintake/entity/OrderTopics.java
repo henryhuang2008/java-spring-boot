@@ -1,4 +1,4 @@
-package orderintake.kafka;
+package orderintake.entity;
 
 public final class OrderTopics {
     public static final String PRIMARY = "orders-topic";

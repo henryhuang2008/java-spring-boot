@@ -1,8 +1,8 @@
 package orderintake.service;
 
-import orderintake.dto.OrderSubmission;
-import orderintake.kafka.OrderTopics;
-import orderintake.kafka.RecoveryHeaders;
+import orderintake.entity.OrderSubmission;
+import orderintake.entity.OrderTopics;
+import orderintake.entity.RecoveryHeaders;
 
 
 import io.micrometer.core.instrument.Counter;

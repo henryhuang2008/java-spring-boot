@@ -15,7 +15,7 @@ Build an asynchronous order intake pipeline using Java 21, Spring Boot 3, Apache
 
 ### Separate API and consumer processes
 
-The Maven modules `api` and `consumer` produce independent executable JARs. They share entities and infrastructure through `core`. The API accepts orders and publishes to Kafka. The consumer reads records and writes orders to PostgreSQL. Budget and replay endpoints run on the consumer management port. The two-replica processing limit and fleet budgets apply to consumers. API database pools are sized separately.
+The Maven modules `api` and `consumer` produce independent executable JARs. They share entities and infrastructure through `core`. The API accepts orders and publishes to Kafka. The consumer reads records and writes orders to PostgreSQL. Budget and replay endpoints run on the API port. The consumer management port exposes health and metrics. The two-replica processing limit and fleet budgets apply to consumers. API database pools are sized separately.
 
 ### Order request workflow
 

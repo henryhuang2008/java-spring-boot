@@ -40,6 +40,18 @@ class OrderControllerTest {
     @MockitoBean
     private KafkaBacklogMonitor backlogMonitor;
 
+    @MockitoBean
+    private orderintake.repository.CapacityStore capacityStore;
+
+    @MockitoBean
+    private orderintake.repository.ReplayAuditStore replayAuditStore;
+
+    @MockitoBean
+    private orderintake.service.CapacityManager capacityManager;
+
+    @MockitoBean
+    private orderintake.service.OrderReplayService replayService;
+
     @Test
     void acceptsAfterPublisherReturns() throws Exception {
         when(admission.isOpen()).thenReturn(true);

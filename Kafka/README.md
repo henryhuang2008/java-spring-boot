@@ -6,8 +6,8 @@ Spring Boot service that accepts orders through Kafka and writes them to Postgre
 
 | Path | Contents |
 | --- | --- |
-| `api/src/main/java/orderintake` | HTTP order endpoint and API application entry point |
-| `consumer/src/main/java/orderintake` | Separate consumer application, Kafka listener, order write service, order repository, and operator endpoints |
+| `api/src/main/java/orderintake` | HTTP order and operator endpoints, and API application entry point |
+| `consumer/src/main/java/orderintake` | Separate consumer application, Kafka listener, order write service, order repository |
 | `core/src/main/java/orderintake` | Shared entities, components, configuration, producer, and budget/replay services |
 | `core/src/main/resources` | Shared application configuration and Flyway migrations |
 | Each module's `src/test/java` | Tests for that module |
@@ -33,6 +33,6 @@ In a second terminal, start the consumer independently.
 java -jar consumer/target/order-intake-consumer-0.1.0-SNAPSHOT.jar
 ```
 
-The API listens on port 8080. The consumer listens on port 8081 for health, metrics, budget controls, and replay. It does not expose `POST /orders`. Only consumer processes run Kafka listeners and consume the fleet write budget. Set `SERVER_PORT` to run another consumer locally.
+The API listens on port 8080 and hosts authenticated budget and replay endpoints. The consumer listens on port 8081 for health and metrics. It does not expose `POST /orders`. Only consumer processes run Kafka listeners and consume the fleet write budget. Set `SERVER_PORT` to run another consumer locally.
 
 See [local development](docs/local-development.md) for requests, topic setup, and the three-broker check. Production sizing and monitoring deployment items remain tracked in the [checklist](docs/todo.md).

@@ -31,6 +31,7 @@ public class CapacityManager {
     private final int maxReplicas;
     private final String instanceId;
     private final Clock clock;
+    private boolean processingReplica = true;
     private final ReentrantLock refreshLock = new ReentrantLock();
     private final AtomicReference<AppliedBudget> applied = new AtomicReference<>();
 
@@ -54,6 +55,14 @@ public class CapacityManager {
     public void onReady() {
         refresh();
     }
+
+    public CapacityManager(CapacityStore store, RateLimiterRegistry registry,
+            int maxReplicas, String instanceId, boolean processingReplica) {
+        this(store, registry, maxReplicas, instanceId, Clock.systemUTC());
+        this.processingReplica = processingReplica;
+    }
+
+    // Periodic refresh also supplies the API with the current desired budget.
 
     @Scheduled(fixedDelayString = "${orders.capacity.refresh-interval-ms:5000}")
     public void scheduledRefresh() {
@@ -84,8 +93,10 @@ public class CapacityManager {
                 registry.replace("order-writes", limiter);
             }
             Instant refreshedAt = clock.instant();
-            int localTps = desiredTps / maxReplicas;
-            store.recordApplied(instanceId, desiredTps, localTps, refreshedAt);
+            int localTps = processingReplica ? desiredTps / maxReplicas : 0;
+            if (processingReplica) {
+                store.recordApplied(instanceId, desiredTps, localTps, refreshedAt);
+            }
             applied.set(new AppliedBudget(desiredTps, localTps, refreshedAt, limiter));
         } finally {
             refreshLock.unlock();
@@ -102,7 +113,8 @@ public class CapacityManager {
 
     public boolean acquirePermission() {
         AppliedBudget budget = applied.get();
-        return isFresh(budget) && budget.desiredTps() > 0 && budget.limiter().acquirePermission();
+        return processingReplica && isFresh(budget) && budget.desiredTps() > 0
+                && budget.limiter().acquirePermission();
     }
 
     public Duration capacityPause() {

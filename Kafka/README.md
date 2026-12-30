@@ -6,7 +6,7 @@ Spring Boot service that accepts orders through Kafka and writes them to Postgre
 
 | Path | Contents |
 | --- | --- |
-| `src/main/java/com/example/orderintake` | Application entry point and Kafka-compatible order types |
+| `src/main/java/orderintake` | Application entry point and order types |
 | `.../api` | HTTP endpoints and operator authentication |
 | `.../admission` | Kafka backlog measurements and intake admission |
 | `.../capacity` | Persisted fleet budget and database connection limits |
@@ -14,13 +14,13 @@ Spring Boot service that accepts orders through Kafka and writes them to Postgre
 | `.../persistence` | PostgreSQL order and replay audit stores |
 | `.../replay` | Selected DLT replay and replay errors |
 | `.../observability` | Application metrics |
-| `src/test/java/com/example/orderintake` | Tests grouped by the same packages |
+| `src/test/java/orderintake` | Tests grouped by the same packages |
 | `src/main/resources/db/migration` | Flyway migrations |
 | `infra/compose` and `infra/kafka` | Three-broker check and topic provisioning |
 | `infra/load` and `infra/observability` | Load driver, alert rules, dashboard, and local alert receiver |
 | `docs` | [Plan](docs/plan.md), [checklist](docs/todo.md), [runbook](docs/operations.md), and [verification](docs/verification.md) |
 
-The `OrderSubmission` package stays at `com.example.orderintake` so records written before this folder change retain a readable Kafka type header.
+Kafka still writes the original `com.example.orderintake.OrderSubmission` type token in record headers. The consumer maps that token to the new `orderintake.OrderSubmission` class, so previously accepted records remain readable.
 
 ## Local start
 

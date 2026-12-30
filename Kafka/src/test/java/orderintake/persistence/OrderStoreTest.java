@@ -1,7 +1,7 @@
 package orderintake.persistence;
 
-import orderintake.OrderSubmission;
-import orderintake.OrderSubmissionConflictException;
+import orderintake.dto.OrderSubmission;
+import orderintake.exception.OrderSubmissionConflictException;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;

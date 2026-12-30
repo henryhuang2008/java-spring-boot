@@ -2,7 +2,7 @@ package orderintake.api;
 
 import orderintake.admission.OrderAdmission;
 import orderintake.messaging.OrderPublisher;
-import orderintake.OrderSubmission;
+import orderintake.dto.OrderSubmission;
 
 import jakarta.validation.Valid;
 import java.util.Map;

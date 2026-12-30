@@ -2,7 +2,7 @@ package orderintake.messaging;
 
 import orderintake.capacity.CapacityManager;
 import orderintake.persistence.OrderStore;
-import orderintake.OrderSubmission;
+import orderintake.dto.OrderSubmission;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;

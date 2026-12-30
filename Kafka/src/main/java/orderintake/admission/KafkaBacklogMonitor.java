@@ -1,6 +1,6 @@
 package orderintake.admission;
 
-import orderintake.OrderSubmission;
+import orderintake.dto.OrderSubmission;
 import orderintake.messaging.OrderTopics;
 import orderintake.messaging.RecoveryHeaders;
 

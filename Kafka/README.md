@@ -6,7 +6,8 @@ Spring Boot service that accepts orders through Kafka and writes them to Postgre
 
 | Path | Contents |
 | --- | --- |
-| `src/main/java/orderintake` | Application entry point and order types |
+| `src/main/java/orderintake` | Application entry point |
+| `.../dto` / `.../exception` | Order request data and submission conflict exception |
 | `.../api` | HTTP endpoints and operator authentication |
 | `.../admission` | Kafka backlog measurements and intake admission |
 | `.../capacity` | Persisted fleet budget and database connection limits |
@@ -20,7 +21,7 @@ Spring Boot service that accepts orders through Kafka and writes them to Postgre
 | `infra/load` and `infra/observability` | Load driver, alert rules, dashboard, and local alert receiver |
 | `docs` | [Plan](docs/plan.md), [checklist](docs/todo.md), [runbook](docs/operations.md), and [verification](docs/verification.md) |
 
-Kafka still writes the original `com.example.orderintake.OrderSubmission` type token in record headers. The consumer maps that token to the new `orderintake.OrderSubmission` class, so previously accepted records remain readable.
+Kafka still writes the original `com.example.orderintake.OrderSubmission` type token in record headers. The consumer maps that token to `orderintake.dto.OrderSubmission`, so previously accepted records remain readable.
 
 ## Local start
 

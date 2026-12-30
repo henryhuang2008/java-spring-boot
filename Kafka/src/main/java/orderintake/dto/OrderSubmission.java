@@ -1,4 +1,4 @@
-package orderintake;
+package orderintake.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;

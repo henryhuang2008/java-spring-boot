@@ -1,6 +1,6 @@
 package orderintake.messaging;
 
-import orderintake.OrderSubmission;
+import orderintake.dto.OrderSubmission;
 
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;

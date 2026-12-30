@@ -12,11 +12,11 @@ import org.apache.kafka.common.header.internals.RecordHeaders;
 import org.junit.jupiter.api.Test;
 import org.springframework.kafka.support.serializer.JsonDeserializer;
 import org.springframework.kafka.support.serializer.JsonSerializer;
-import orderintake.OrderSubmission;
+import orderintake.dto.OrderSubmission;
 
 class OrderSerializationCompatibilityTest {
     private static final String LEGACY_TYPE = "com.example.orderintake.OrderSubmission";
-    private static final String TYPE_MAPPING = LEGACY_TYPE + ":orderintake.OrderSubmission";
+    private static final String TYPE_MAPPING = LEGACY_TYPE + ":orderintake.dto.OrderSubmission";
 
     @Test
     void keepsLegacyTypeHeaderAndReadsExistingRecords() {
@@ -33,7 +33,7 @@ class OrderSerializationCompatibilityTest {
         JsonDeserializer<OrderSubmission> deserializer = new JsonDeserializer<>();
         Map<String, Object> configuration = new HashMap<>();
         configuration.put(JsonDeserializer.TYPE_MAPPINGS, TYPE_MAPPING);
-        configuration.put(JsonDeserializer.TRUSTED_PACKAGES, "orderintake");
+        configuration.put(JsonDeserializer.TRUSTED_PACKAGES, "orderintake.dto");
         configuration.put(JsonDeserializer.VALUE_DEFAULT_TYPE, OrderSubmission.class.getName());
         deserializer.configure(configuration, false);
         assertEquals(submission, deserializer.deserialize(OrderTopics.PRIMARY, headers, payload));

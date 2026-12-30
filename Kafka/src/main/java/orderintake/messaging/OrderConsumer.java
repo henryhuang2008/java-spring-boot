@@ -2,8 +2,8 @@ package orderintake.messaging;
 
 import orderintake.capacity.CapacityManager;
 import orderintake.persistence.OrderStore;
-import orderintake.OrderSubmission;
-import orderintake.OrderSubmissionConflictException;
+import orderintake.dto.OrderSubmission;
+import orderintake.exception.OrderSubmissionConflictException;
 
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;

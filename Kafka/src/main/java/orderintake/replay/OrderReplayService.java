@@ -3,8 +3,8 @@ package orderintake.replay;
 import orderintake.capacity.CapacityManager;
 import orderintake.admission.OrderAdmission;
 import orderintake.messaging.OrderPublisher;
-import orderintake.OrderSubmission;
-import orderintake.OrderSubmissionConflictException;
+import orderintake.dto.OrderSubmission;
+import orderintake.exception.OrderSubmissionConflictException;
 import orderintake.messaging.OrderTopics;
 import orderintake.messaging.RecoveryHeaders;
 import orderintake.persistence.ReplayAuditStore;
@@ -27,6 +27,8 @@ import org.springframework.stereotype.Service;
 public class OrderReplayService {
     private static final String LEGACY_CONFLICT_REASON =
             "com.example.orderintake.OrderSubmissionConflictException:";
+    private static final String PREVIOUS_CONFLICT_REASON =
+            "orderintake.OrderSubmissionConflictException:";
     private final ConsumerFactory<String, OrderSubmission> consumerFactory;
     private final OrderPublisher publisher;
     private final ReplayAuditStore auditStore;
@@ -58,7 +60,8 @@ public class OrderReplayService {
         if (failureHeader != null) {
             String reason = new String(failureHeader.value(), StandardCharsets.UTF_8);
             if (reason.startsWith(OrderSubmissionConflictException.class.getName() + ":")
-                    || reason.startsWith(LEGACY_CONFLICT_REASON)) {
+                    || reason.startsWith(LEGACY_CONFLICT_REASON)
+                    || reason.startsWith(PREVIOUS_CONFLICT_REASON)) {
                 throw new ReplayIneligibleException();
             }
         }

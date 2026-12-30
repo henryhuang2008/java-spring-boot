@@ -1,4 +1,4 @@
-package orderintake;
+package orderintake.exception;
 
 import java.util.UUID;
 

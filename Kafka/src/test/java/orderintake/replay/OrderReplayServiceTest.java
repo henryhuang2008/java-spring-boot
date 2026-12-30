@@ -3,7 +3,7 @@ package orderintake.replay;
 import orderintake.capacity.CapacityManager;
 import orderintake.admission.OrderAdmission;
 import orderintake.messaging.OrderPublisher;
-import orderintake.OrderSubmission;
+import orderintake.dto.OrderSubmission;
 import orderintake.persistence.ReplayAuditStore;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -21,6 +21,8 @@ import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.apache.kafka.clients.consumer.ConsumerRecords;
 import org.apache.kafka.common.TopicPartition;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.kafka.core.ConsumerFactory;
 import orderintake.messaging.OrderTopics;
 import orderintake.messaging.RecoveryHeaders;
@@ -45,8 +47,12 @@ class OrderReplayServiceTest {
         verifyNoInteractions(consumerFactory, publisher, audit);
     }
 
-    @Test
-    void rejectsConflictWrittenBeforePackageRename() {
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "com.example.orderintake.OrderSubmissionConflictException",
+            "orderintake.OrderSubmissionConflictException",
+            "orderintake.exception.OrderSubmissionConflictException"})
+    void rejectsConflictAcrossPackageNames(String exceptionName) {
         @SuppressWarnings("unchecked")
         ConsumerFactory<String, OrderSubmission> consumerFactory = mock(ConsumerFactory.class);
         @SuppressWarnings("unchecked")
@@ -65,8 +71,7 @@ class OrderReplayServiceTest {
         ConsumerRecord<String, OrderSubmission> record = new ConsumerRecord<>(
                 OrderTopics.DLT, 1, 0L, submission.orderId().toString(), submission);
         record.headers().add(RecoveryHeaders.FAILURE_REASON,
-                "com.example.orderintake.OrderSubmissionConflictException: conflict"
-                        .getBytes(StandardCharsets.UTF_8));
+                (exceptionName + ": conflict").getBytes(StandardCharsets.UTF_8));
         when(consumer.poll(any(Duration.class))).thenReturn(
                 new ConsumerRecords<>(Map.of(location, List.of(record))));
         OrderReplayService service = new OrderReplayService(

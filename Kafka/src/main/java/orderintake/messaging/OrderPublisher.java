@@ -1,6 +1,6 @@
 package orderintake.messaging;
 
-import orderintake.OrderSubmission;
+import orderintake.dto.OrderSubmission;
 
 import java.time.Duration;
 import java.util.concurrent.ExecutionException;

@@ -1,7 +1,7 @@
 package orderintake.persistence;
 
-import orderintake.OrderSubmission;
-import orderintake.OrderSubmissionConflictException;
+import orderintake.dto.OrderSubmission;
+import orderintake.exception.OrderSubmissionConflictException;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;

@@ -7,8 +7,8 @@ Spring Boot service that accepts orders through Kafka and writes them to Postgre
 | Path | Contents |
 | --- | --- |
 | `api/src/main/java/orderintake` | HTTP order endpoint and API application entry point |
-| `consumer/src/main/java/orderintake` | Separate consumer application, Kafka listener, order write service, and order repository |
-| `core/src/main/java/orderintake` | Shared entities, components, configuration, producer, budget/replay services, and operator endpoints |
+| `consumer/src/main/java/orderintake` | Separate consumer application, Kafka listener, order write service, order repository, and operator endpoints |
+| `core/src/main/java/orderintake` | Shared entities, components, configuration, producer, and budget/replay services |
 | `core/src/main/resources` | Shared application configuration and Flyway migrations |
 | Each module's `src/test/java` | Tests for that module |
 | `infra/compose` and `infra/kafka` | Three-broker check and topic provisioning |

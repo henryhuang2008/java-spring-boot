@@ -199,7 +199,8 @@ Enforce one budget per `(user_id, category_id, month_year)`. Validate `month_yea
 - [ ] Enable **Spring Boot Actuator** (`/actuator/health`) for health monitoring
 - [ ] Create a multi-stage `Dockerfile` and update `docker-compose.yml` to run both the API and PostgreSQL together
 - [ ] Add local/test/production configuration profiles, typed configuration properties, and environment-based secrets
-- [ ] Add structured logs with request correlation IDs; verify that passwords and tokens never appear in logs
+- [x] Add structured logs with request correlation IDs; verify that passwords and tokens never appear in logs
+- [x] Use Lombok `@Slf4j` in `RequestCorrelationFilter` to learn how Lombok supplies an SLF4J logger; keep the existing safe request completion log
 - [ ] Add a CI workflow that runs `./mvnw verify` and builds the application image
 - [ ] From a clean checkout, run the full stack, exercise the documented API, and record the commands and results in the README
 

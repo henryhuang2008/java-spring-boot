@@ -85,6 +85,8 @@ Only the health Actuator endpoint is exposed, and its details are hidden. Spring
 
 `RequestCorrelationFilter` runs before Spring Security and generates a UUID for each HTTP request. It places the ID in the logging MDC and returns it as the `X-Request-Id` response header. The request completion log also includes status and duration. The filter does not log request bodies, bearer tokens, cookies, URLs, or request parameters.
 
+`RequestCorrelationFilter` uses Lombok `@Slf4j`. At compile time, Lombok generates the `log` field used by `log.atInfo()`. The logs still use SLF4J and Spring Boot's configured logging backend; the annotation only removes the handwritten logger declaration.
+
 An example log structure in the production profile:
 
 ```json

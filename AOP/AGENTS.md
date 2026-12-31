@@ -1,6 +1,6 @@
 # AGENTS.md — Multi-tenant Stock Reservation AOP
 
-This repository is a Java Spring Boot order API demonstrating custom tenant routing, distributed locking, and audit logging advice. Read [docs/multitenant-order-aop-plan.md](docs/multitenant-order-aop-plan.md) before implementing. Stages 1–3 are present; Stage 4 verification remains.
+This repository is a Java Spring Boot order API demonstrating custom tenant routing, distributed locking, and audit logging advice. Read [docs/multitenant-order-aop-plan.md](docs/multitenant-order-aop-plan.md) before implementing. All four planned stages are implemented and verified.
 
 ## Scope
 

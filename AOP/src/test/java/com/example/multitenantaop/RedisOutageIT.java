@@ -75,6 +75,9 @@ class RedisOutageIT {
                 .andExpect(status().isServiceUnavailable()).andReturn().getResponse();
         assertFalse(response.getContentAsString().contains("redis://"));
         assertFalse(response.getContentAsString().contains("jdbc:"));
+        assertFalse(response.getContentAsString().contains("alice-test"));
+        assertFalse(response.getContentAsString().contains("lock:v1:"));
+        assertFalse(response.getContentAsString().contains("productId"));
 
         try (var connection = DriverManager.getConnection(tenantA.getJdbcUrl(), tenantA.getUsername(), tenantA.getPassword());
              var statement = connection.createStatement()) {

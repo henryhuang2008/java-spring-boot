@@ -1,5 +1,7 @@
 # Stage 4 verification notes
 
+**Final command:** `mvn verify -q` — passed with 14 tests (5 unit, 9 integration), 0 failures, 0 errors, and 0 skipped.
+
 ## Checks performed
 
 - `mvn verify` runs unit tests and integration tests with two independent PostgreSQL containers and Redis. Flyway applies the same migrations used by the local Compose stack.

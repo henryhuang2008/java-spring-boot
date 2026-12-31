@@ -1,5 +1,11 @@
 # Spring Boot AOP Project: Multi-tenant Stock Reservation
 
+## Current status
+
+All four stages are implemented. The API routes authenticated requests between two configured PostgreSQL tenant databases, reserves stock with a tenant-scoped Redis lock, and records successful reservations in the same transaction. The final `mvn verify -q` run passed **14 tests**: 5 unit and 9 integration tests, with no failures.
+
+Start with the [README](../README.md) to run the app. See the [completed checklist](todo.md) for stage-by-stage work and [Stage 4 notes](stage-4-notes.md) for concurrency, lock-loss, and Redis-outage verification.
+
 ## Goal
 
 Build one small, runnable order API that demonstrates three custom annotations with `@Around` advice:
@@ -10,13 +16,11 @@ Build one small, runnable order API that demonstrates three custom annotations w
 
 The business scenario is a SaaS inventory service with two businesses, **tenant A** and **tenant B**. Each has its own database. Both can have an order with ID `1` without sharing data or lock keys.
 
-**Status:** Stages 1–3 implemented. Concurrency and failure verification remain in [todo.md](todo.md).
-
 ## Scope
 
-Start with two tenants configured at application startup. **Dynamic routing means choosing the database for each authenticated request**, not creating tenant databases while the app runs. Runtime tenant onboarding, a control-plane database, complex order lines, and payment processing are outside this first version.
+The app has two tenants configured at startup. **Dynamic routing means choosing the database for each authenticated request.** Runtime tenant onboarding, a control-plane database, complex order lines, and payment processing are outside this version.
 
-Use Java 21, Maven, a released compatible Spring Boot version, Spring Web, Spring Security, Spring Data JPA, PostgreSQL, Flyway, Redis, and Testcontainers. Choose exact dependency versions when implementation begins.
+The implementation uses Java 21, Maven, Spring Boot 4.2.1, Spring Web, Spring Security, Spring Data JPA, PostgreSQL, Flyway, Redis with Redisson, and Testcontainers.
 
 ## One workflow
 

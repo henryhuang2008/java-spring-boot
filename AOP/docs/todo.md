@@ -1,6 +1,6 @@
 # Implementation TODO — Multi-tenant Stock Reservation
 
-This checklist expands the four build steps in [the project plan](multitenant-order-aop-plan.md). Stages 1–3 have been verified; Stage 4 remains open.
+This checklist expands the four build steps in [the project plan](multitenant-order-aop-plan.md). All four stages have been verified. The final results are in [stage-4-notes.md](stage-4-notes.md).
 
 ## Stage 1 — Base application and local environment
 
@@ -53,20 +53,20 @@ This checklist expands the four build steps in [the project plan](multitenant-or
 
 **Outcome:** the documented API can be run and its isolation and correctness claims are backed by tests.
 
-- [ ] Use Testcontainers for PostgreSQL and Redis in integration tests; run the same migrations used locally.
-- [ ] Race two requests for the same order and confirm one stock decrement and one successful audit event.
-- [ ] Race two different orders for the last stock unit and confirm stock never becomes negative.
-- [ ] Simulate lock loss or expiration and confirm database state/version checks still prevent duplicate or excessive reservations.
-- [ ] Test Redis unavailability, lock contention, transaction rollback, and sequential requests on a reused thread to detect tenant context leaks.
-- [ ] Run `mvn verify` and fix failures. Record the final test command and result in the handoff.
-- [ ] Write `README.md` with prerequisites, environment variables, startup commands, demo users, sample requests for both tenants, expected responses, and shutdown steps.
-- [ ] Review logs and error responses for leaked credentials, connection URLs, request bodies, and lock tokens.
+- [x] Use Testcontainers for PostgreSQL and Redis in integration tests; run the same migrations used locally.
+- [x] Race two requests for the same order and confirm one stock decrement and one successful audit event.
+- [x] Race two different orders for the last stock unit and confirm stock never becomes negative.
+- [x] Simulate lock loss or expiration and confirm database state/version checks still prevent duplicate or excessive reservations.
+- [x] Test Redis unavailability, lock contention, transaction rollback, and sequential requests on a reused thread to detect tenant context leaks.
+- [x] Run `mvn verify` and fix failures. Record the final test command and result in the handoff.
+- [x] Write `README.md` with prerequisites, environment variables, startup commands, demo users, sample requests for both tenants, expected responses, and shutdown steps.
+- [x] Review logs and error responses for leaked credentials, connection URLs, request bodies, and lock tokens.
 
 **Stage check:** a new developer can start the stack from the README, reproduce the reservation flow for both tenants, and run the full test suite.
 
 ## Final acceptance
 
-- [ ] All three annotations are exercised by the reservation path and their measured advice order matches the plan.
-- [ ] Tenant selection is authorized before database routing; tenant data stays isolated when IDs overlap.
-- [ ] Successful, repeated, concurrent, failed, and Redis-unavailable reservations behave as documented.
-- [ ] The README and implementation match [the project plan](multitenant-order-aop-plan.md).
+- [x] All three annotations are exercised by the reservation path and their measured advice order matches the plan.
+- [x] Tenant selection is authorized before database routing; tenant data stays isolated when IDs overlap.
+- [x] Successful, repeated, concurrent, failed, and Redis-unavailable reservations behave as documented.
+- [x] The README and implementation match [the project plan](multitenant-order-aop-plan.md).
